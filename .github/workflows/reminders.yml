@@ -1,0 +1,41 @@
+name: 가족 달력 알림
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'   # every 5 minutes: send reminders that are due
+    - cron: '23 3 1 * *'    # once a month: keep the schedule from being paused
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: reminders
+  cancel-in-progress: false
+
+jobs:
+  send:
+    if: github.event.schedule != '23 3 1 * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/send-reminders.mjs
+        env:
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+
+  keepalive:
+    # GitHub pauses scheduled jobs in a public repository after 60 days without activity.
+    # A small empty commit once a month keeps the reminders running.
+    if: github.event.schedule == '23 3 1 * *'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --allow-empty -m "알림 예약 유지"
+          git push
