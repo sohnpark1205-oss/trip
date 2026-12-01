@@ -366,6 +366,31 @@ button.chip{background:var(--accent-soft);color:var(--accent)}
 dialog{border:0;padding:0;background:var(--surface);color:var(--ink);width:min(460px,calc(100% - 32px));max-height:calc(100% - 32px);border-radius:28px;box-shadow:0 24px 70px rgba(0,0,0,.28);overflow:auto}
 dialog::backdrop{background:rgba(21,23,28,.45)}
 @media (max-width:560px){dialog{width:100%;max-width:100%;margin:auto 0 0;border-radius:28px 28px 0 0;max-height:92%}}
+/* iPhone fixes: 16px fields stop Safari from zooming the page; the window never scrolls sideways; the page behind stays still */
+input,select,textarea{font-size:16px}
+html:has(dialog[open]){overflow:hidden}
+dialog{overflow-x:hidden;overscroll-behavior:contain}
+dialog form,dialog .dbody,.f,.two>*{min-width:0}
+.two,.qa{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.money:has(select[hidden]){grid-template-columns:minmax(0,1fr)}
+input[type="date"],input[type="time"]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-height:46px;line-height:1.3;text-align:left}
+input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date-and-time-value{text-align:left;min-height:1.3em}
+/* sheets slide up when opened and back down when closed (tap outside, cancel, or save) */
+dialog[open]{animation:dlgIn .2s ease-out}
+dialog.closing{animation:dlgOut .18s ease-in forwards}
+dialog[open]::backdrop{animation:fadeIn .2s ease-out}
+dialog.closing::backdrop{animation:fadeOut .18s ease-in forwards}
+@keyframes dlgIn{from{opacity:0;transform:translateY(12px) scale(.98)}}
+@keyframes dlgOut{to{opacity:0;transform:translateY(12px) scale(.98)}}
+@media (max-width:560px){
+  dialog[open]{animation:sheetUp .26s cubic-bezier(.2,.8,.2,1)}
+  dialog.closing{animation:sheetDown .2s ease-in forwards}
+}
+@keyframes sheetUp{from{transform:translateY(100%)}}
+@keyframes sheetDown{to{transform:translateY(100%)}}
+@keyframes fadeIn{from{opacity:0}}
+@keyframes fadeOut{to{opacity:0}}
+@media (prefers-reduced-motion:reduce){dialog[open],dialog.closing,dialog[open]::backdrop,dialog.closing::backdrop{animation:none}}
 dialog form,dialog .dbody{padding:20px;display:flex;flex-direction:column;gap:12px}
 dialog h2{font-size:22px;font-weight:800;letter-spacing:-.03em}
 .f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--muted);min-width:0}
@@ -594,7 +619,7 @@ dialog h2{font-size:22px;font-weight:800;letter-spacing:-.03em}
     <label class="f" id="evUntilWrap" hidden>반복을 끝낼 날 (비워 두면 계속)
       <input type="date" id="evUntil">
     </label>
-    <label class="f">알림
+    <label class="f">내 알림 (이 기기)
       <select id="evRemind">
         <option value="">알림 없음</option>
         <option value="0">일정 시간에</option>
@@ -605,6 +630,7 @@ dialog h2{font-size:22px;font-weight:800;letter-spacing:-.03em}
       </select>
     </label>
     <p class="hint" id="evRemindHint" hidden></p>
+    <button type="button" class="btn sm" id="evPushOn" data-act="push-on" style="align-self:flex-start" hidden>이 기기 알림 켜기</button>
     <label class="ck"><input type="checkbox" id="evDday"> 달력 위에 D-day로 보여 주기</label>
     <label class="f">링크 (지도, 예약 페이지 등)
       <input type="text" id="evLink" maxlength="600" placeholder="공유 링크를 붙여 넣으세요">
@@ -1290,7 +1316,7 @@ dialog h2{font-size:22px;font-weight:800;letter-spacing:-.03em}
       rows += '<li class="arow"><button class="abody" data-act="open-trip" data-id="' + esc(t.id) + '"><span class="tile">✈️</span><span class="amain"><span class="t">' + esc(t.name || '이름 없는 여행') + '</span><span class="meta">' + idx + '일차' + (t.dest ? ' · ' + esc(t.dest) : '') + ' · 여행 일정 ' + n + '개 보기 ›</span></span><span class="atime all">여행</span></button></li>';
     });
     e.events.forEach(ev => {
-      const link = cleanUrl(ev.link), em = evEmoji(ev), meta = [whoName(ev.who), repeatLabel(ev), (!ev.repeat && ev.end && ev.end > ev.date) ? fmtK(ev.date) + ' ~ ' + fmtK(ev.end) : '', REMIND[ev.remind] || ''].filter(Boolean).join(' · ');
+      const link = cleanUrl(ev.link), em = evEmoji(ev), meta = [whoName(ev.who), repeatLabel(ev), (!ev.repeat && ev.end && ev.end > ev.date) ? fmtK(ev.date) + ' ~ ' + fmtK(ev.end) : '', (REMIND[myRem[ev.id]] ? '내 ' + REMIND[myRem[ev.id]] : '')].filter(Boolean).join(' · ');
       const inner = '<span class="tile">' + (em ? esc(em) : '<i></i>') + '</span><span class="amain"><span class="t">' + esc(ev.title || '(이름 없음)') + '</span><span class="meta">' + esc(meta) + '</span>' + (ev.memo ? '<span class="memo">' + esc(ev.memo) + '</span>' : '') + '</span><span class="atime' + (ev.time ? '' : ' all') + '">' + (fmtTime(ev.time) || '하루 종일') + '</span>';
       rows += '<li class="arow ' + colorCls(ev.who) + '">' + (ed ? '<button class="abody" data-act="edit-event" data-id="' + esc(ev.id) + '" data-date="' + d + '">' + inner + '</button>' : '<div class="abody">' + inner + '</div>') + (link ? anchor(link, linkLabel(link) + ' 열기', 'lnk') : '') + '</li>';
     });
@@ -1566,8 +1592,22 @@ dialog h2{font-size:22px;font-weight:800;letter-spacing:-.03em}
   }
 
   /* ---------- dialogs ---------- */
-  function show(d){ if(d.showModal) d.showModal(); else d.setAttribute('open', ''); }
-  function hide(d){ if(!d) return; if(d.close) d.close(); else d.removeAttribute('open'); }
+  function show(d){
+    if(d.classList.contains('closing')){ clearTimeout(d._closeTimer); d.classList.remove('closing'); return; }
+    if(d.open) return;
+    if(d.showModal) d.showModal(); else d.setAttribute('open', '');
+  }
+  function hide(d){
+    if(!d || !d.open || d.classList.contains('closing')) return;
+    const done = () => { d.classList.remove('closing'); if(d.close) d.close(); else d.removeAttribute('open'); };
+    if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches){ done(); return; }
+    d.classList.add('closing'); d._closeTimer = setTimeout(done, 190);
+  }
+  /* tapping the dimmed area outside an open window closes it; a press that starts inside (e.g. selecting text) does not */
+  function outside(d, e){ const r = d.getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; }
+  let backdropDown = null;
+  document.addEventListener('pointerdown', e => { const d = e.target; backdropDown = d && d.tagName === 'DIALOG' && d.open && outside(d, e) ? d : null; });
+  document.addEventListener('click', e => { const d = e.target; if(d && d === backdropDown && d.tagName === 'DIALOG' && outside(d, e)) hide(d); backdropDown = null; });
   function disarm(btn, label){ btn.dataset.armed = ''; btn.textContent = label; }
   function armed(btn, warn){ if(!btn.dataset.armed){ btn.dataset.armed = '1'; btn.textContent = warn; return false; } return true; }
   function syncRepeat(){
@@ -1577,8 +1617,13 @@ dialog h2{font-size:22px;font-weight:800;letter-spacing:-.03em}
     lh.textContent = !lunarOK() ? '이 브라우저는 음력 계산을 지원하지 않아요.' : (md ? lunarText(md) + ' 기준으로 매년 반복돼요.' + (/^L/.test(lunarMD($('#evDate').value)) ? ' 윤달이라 평달 날짜로 반복해요.' : '') : '날짜를 고르면 음력 날짜를 알려 드려요.');
     const rm = $('#evRemind').value, rh = $('#evRemindHint');
     const notes = [];
-    if(rm && !$('#evTime').value) notes.push(rm === '1440' ? '시간이 없는 일정은 전날 오후 8시에 알려 드려요.' : '시간이 없는 일정은 당일 오전 8시에 알려 드려요.');
-    if(rm && !pushOn) notes.push('이 기기에서 알림을 받으려면 가족 화면에서 알림을 켜 주세요.');
+    $('#evRemind').disabled = !pushOn;
+    $('#evPushOn').hidden = pushOn || !pushCanEnable() || pushBusy;
+    if(!pushOn) notes.push(pushOffReason());
+    else {
+      notes.push('이 알림은 이 기기에만 와요. 다른 가족에게는 울리지 않아요.');
+      if(rm && !$('#evTime').value) notes.push(rm === '1440' ? '시간이 없는 일정은 전날 오후 8시에 알려 드려요.' : '시간이 없는 일정은 당일 오전 8시에 알려 드려요.');
+    }
     rh.hidden = !notes.length; rh.textContent = notes.join(' ');
   }
   ['#evDate', '#evTime', '#evRemind'].forEach(sel => $(sel).addEventListener('change', syncRepeat));
@@ -1624,7 +1669,7 @@ dialog h2{font-size:22px;font-weight:800;letter-spacing:-.03em}
     $('#evEnd').value = ev && !ev.repeat && ev.end ? ev.end : '';
     $('#evUntil').value = ev && ev.repeat && ev.until ? ev.until : '';
     $('#evDday').checked = !!(ev && ev.dday);
-    $('#evRemind').value = ev && REMIND[ev.remind] ? String(ev.remind) : '';
+    $('#evRemind').value = ev && REMIND[myRem[ev.id]] ? String(myRem[ev.id]) : '';
     $('#optLunar').disabled = !lunarOK();
     $('#evLink').value = ev ? ev.link || '' : '';
     $('#evMemo').value = ev ? ev.memo || '' : '';
@@ -1641,7 +1686,7 @@ dialog h2{font-size:22px;font-weight:800;letter-spacing:-.03em}
     const data = {
       title, emoji: firstG($('#evEmoji').value), date, time: $('#evTime').value, who: $('#evWho').value, repeat,
       end: !repeat && end > date ? end : '', until: repeat && until >= date ? until : '',
-      dday: $('#evDday').checked, link, memo: $('#evMemo').value.trim(), remind: $('#evRemind').value,
+      dday: $('#evDday').checked, link, memo: $('#evMemo').value.trim(),
       createdAt: old && old.createdAt ? old.createdAt : Date.now()
     };
     if(repeat === 'lunar'){
@@ -1652,12 +1697,14 @@ dialog h2{font-size:22px;font-weight:800;letter-spacing:-.03em}
     if(old && old.skip && repeat) data.skip = old.skip;
     hide($('#evDlg'));
     const dd = parseD(date); state.sel = date; state.y = dd.getFullYear(); state.m = dd.getMonth();
-    put('events/' + (old ? old.id : newId('e')), data);
+    const eid = old ? old.id : newId('e');
+    put('events/' + eid, data);
+    if(pushOn) setMyRem(eid, $('#evRemind').value);
   });
   $('#evDelete').addEventListener('click', function(){
     const ev = editingEvent; if(!ev) return;
     if(!armed(this, ev.repeat ? '반복되는 날이 모두 지워져요. 한 번 더 누르세요' : '한 번 더 누르면 지워져요')) return;
-    hide($('#evDlg')); del('events/' + ev.id);
+    hide($('#evDlg')); del('events/' + ev.id); if(myRem[ev.id]) setMyRem(ev.id, '');
   });
 
   /* ---------- search ---------- */
@@ -1684,9 +1731,38 @@ dialog h2{font-size:22px;font-weight:800;letter-spacing:-.03em}
 
   /* ---------- push notifications ---------- */
   let pushOn = false, pushBusy = false, pushInfo = null;
+  /* reminders belong to a device: /push/rem/<device>/<event> = minutes before */
+  let myRem = {};
+  async function loadMyRem(){
+    try { const r = await fetch(PUSH + '/rem/' + deviceId() + '.json'); const j = r.ok ? await r.json() : null; myRem = j && typeof j === 'object' ? j : {}; } catch(e){}
+    if(state.view === 'cal') renderAgenda();
+  }
+  function setMyRem(eid, v){
+    const had = myRem[eid] != null && myRem[eid] !== '';
+    if(!v && !had) return;
+    if(v) myRem[eid] = v; else delete myRem[eid];
+    if(state.view === 'cal') renderAgenda();
+    fetch(PUSH + '/rem/' + deviceId() + '/' + eid + '.json', v ? { method: 'PUT', body: JSON.stringify(v) } : { method: 'DELETE' })
+      .then(r => { if(!r.ok) throw new Error('rem'); }).catch(() => toast('알림 설정을 저장하지 못했어요.'));
+  }
   const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   function standalone(){ return navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches); }
   function pushSupported(){ return location.protocol === 'https:' && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+  function pushCanEnable(){ return pushSupported() && Notification.permission !== 'denied' && !(isIOS && !standalone()); }
+  function pushOffReason(){
+    if(location.protocol !== 'https:') return '깃허브 주소로 열었을 때 이 기기 알림을 켤 수 있어요.';
+    if(isIOS && !standalone()) return '아이폰은 홈 화면에 추가한 앱에서 알림을 켤 수 있어요. 사파리 공유 버튼 → 홈 화면에 추가로 설치한 뒤 그 아이콘으로 열어 주세요.';
+    if(!pushSupported()) return '이 브라우저에서는 알림을 받을 수 없어요.';
+    if(Notification.permission === 'denied') return '이 기기에서 알림이 차단돼 있어요. 폰 설정에서 알림을 허용해 주세요.';
+    return '알림은 기기마다 따로 정해요. 아래 버튼을 한 번 누르면 이 기기에서 알림을 받을 수 있어요.';
+  }
+  function deviceName(){
+    const ua = navigator.userAgent;
+    if(/iPad/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return '아이패드';
+    if(/iPhone|iPod/.test(ua)) return '아이폰';
+    if(/Android/.test(ua)) return /Mobile/.test(ua) ? '안드로이드 폰' : '안드로이드 태블릿';
+    return /Mac/.test(ua) ? '맥' : 'PC';
+  }
   function deviceId(){
     let id = null; try { id = localStorage.getItem('push-id'); } catch(e){}
     if(!id){ id = newId('d'); try { localStorage.setItem('push-id', id); } catch(e){} }
@@ -1699,10 +1775,10 @@ dialog h2{font-size:22px;font-weight:800;letter-spacing:-.03em}
       const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription();
       pushOn = !!sub && Notification.permission === 'granted';
       if(pushOn && !pushInfo){ const r = await fetch(PUSH + '/subs/' + deviceId() + '.json'); pushInfo = r.ok ? await r.json() : null; }
+      if(pushOn) loadMyRem();
     } catch(e){ pushOn = false; }
     if(state.view === 'family') renderPush();
   }
-  function pushPeople(){ return state.people.filter(p => { const el = document.getElementById('pp-' + p.id); return el && el.checked; }).map(p => p.id); }
   function renderPush(){
     const box = $('#pushPanel'); if(!box) return;
     let body = '';
@@ -1711,26 +1787,25 @@ dialog h2{font-size:22px;font-weight:800;letter-spacing:-.03em}
     else if(!pushSupported()) body = '<p class="hint">이 브라우저에서는 알림을 받을 수 없어요. 크롬이나 사파리(홈 화면 앱)로 열어 주세요.</p>';
     else if(Notification.permission === 'denied') body = '<p class="hint">이 기기에서 알림이 차단돼 있어요. 폰 설정에서 이 앱(또는 브라우저)의 알림을 허용한 뒤 다시 열어 주세요.</p>';
     else {
-      const sel = pushInfo && Array.isArray(pushInfo.people) ? pushInfo.people : [];
-      const chk = state.people.length ? '<p class="hint">누구 일정 알림을 받을까요? "가족 모두" 일정은 항상 받아요.</p><div class="pchk">' + state.people.map(p => '<label><input type="checkbox" id="pp-' + esc(p.id) + '" data-act="push-people"' + (!sel.length || sel.indexOf(p.id) >= 0 ? ' checked' : '') + '>' + esc(p.name) + '</label>').join('') + '</div>' : '';
+      const chk = '';
       body = pushOn
         ? '<p class="pstate on"><i></i>이 기기는 알림을 받고 있어요' + (pushInfo && pushInfo.name ? ' (' + esc(pushInfo.name) + ')' : '') + '</p>' + chk +
           '<div class="pushrow"><button class="btn plain sm" data-act="push-test"' + (pushBusy ? ' disabled' : '') + '>테스트 알림 보내기</button><button class="btn plain sm" data-act="push-off"' + (pushBusy ? ' disabled' : '') + '>알림 끄기</button></div>'
-        : '<p class="pstate"><i></i>이 기기는 알림을 받지 않아요</p><input type="text" id="pushName" maxlength="20" placeholder="이 기기 이름 (예: 엄마 폰)" aria-label="이 기기 이름">' + chk +
+        : '<p class="pstate"><i></i>이 기기는 알림을 받지 않아요</p>' + chk +
           '<div class="pushrow"><button class="btn sm" data-act="push-on"' + (pushBusy ? ' disabled' : '') + '>이 기기에서 알림 받기</button></div>';
     }
-    box.innerHTML = '<h2>알림</h2>' + body + '<p class="hint">일정을 만들 때 "알림"을 고르면 정해진 시간에 알려 드려요. 몇 분 늦게 올 수 있어요.</p>';
+    const n = Object.keys(myRem).length;
+    box.innerHTML = '<h2>알림</h2>' + body + '<p class="hint">알림은 기기마다 따로 정해요. 일정을 열고 "내 알림"을 고르면 이 기기에만 울려요. 몇 분 늦게 올 수 있어요.' + (pushOn && n ? ' 지금 이 기기에 걸어 둔 알림은 ' + n + '개예요.' : '') + '</p>';
   }
   async function pushSave(extra){
     const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription(); if(!sub) return false;
-    const all = state.people.length && pushPeople().length === state.people.length;
-    const rec = Object.assign({}, sub.toJSON(), { name: (pushInfo && pushInfo.name) || '', people: all ? [] : pushPeople(), ios: isIOS, at: Date.now() }, extra || {});
+    const rec = Object.assign({}, sub.toJSON(), { name: (pushInfo && pushInfo.name) || '', ios: isIOS, at: Date.now() }, extra || {});
     const r = await fetch(PUSH + '/subs/' + deviceId() + '.json', { method: 'PUT', body: JSON.stringify(rec) });
     if(!r.ok) throw new Error('save'); pushInfo = rec; return true;
   }
   async function pushEnable(){
-    if(pushBusy) return; pushBusy = true; renderPush();
-    const name = ($('#pushName') && $('#pushName').value.trim()) || '';
+    if(pushBusy) return; pushBusy = true; renderPush(); if($('#evDlg').open) syncRepeat();
+    const name = deviceName();
     try {
       const perm = await Notification.requestPermission();
       if(perm !== 'granted'){ toast('알림을 허용해야 받을 수 있어요.'); return; }
@@ -1738,7 +1813,7 @@ dialog h2{font-size:22px;font-weight:800;letter-spacing:-.03em}
       let sub = await reg.pushManager.getSubscription();
       if(!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uToBytes(VAPID_PUBLIC) });
       await pushSave({ name });
-      pushOn = true; toast('이 기기에서 알림을 받아요.');
+      pushOn = true; loadMyRem(); toast('이 기기에서 알림을 받아요.');
       try { reg.showNotification('우리 가족 달력', { body: '알림이 이렇게 와요.', icon: 'icon-192.png', tag: 'hello' }); } catch(e){}
     } catch(e){ toast('알림을 켜지 못했어요. 잠시 후 다시 시도해 주세요.'); }
     finally { pushBusy = false; renderPush(); syncRepeat(); }
@@ -1753,12 +1828,20 @@ dialog h2{font-size:22px;font-weight:800;letter-spacing:-.03em}
     } catch(e){ toast('알림을 끄지 못했어요.'); }
     finally { pushBusy = false; renderPush(); }
   }
+  /* The test comes twice: right away from this phone itself (shows the phone can display notifications),
+     then from the scheduled GitHub job on its next run (shows real reminders will arrive). */
   async function pushTest(){
+    let shown = false;
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      await reg.showNotification('우리 가족 달력', { body: '알림이 잘 보여요. 몇 분 뒤 실제 알림 테스트가 한 번 더 와요.', icon: 'icon-192.png', tag: 'test-now' });
+      shown = true;
+    } catch(e){}
     try {
       const r = await fetch(PUSH + '/tests/' + deviceId() + '.json', { method: 'PUT', body: JSON.stringify({ at: Date.now() }) });
       if(!r.ok) throw new Error('test');
-      toast('5~15분 안에 테스트 알림이 와요.');
-    } catch(e){ toast('요청하지 못했어요. 인터넷 연결을 확인해 주세요.'); }
+      toast(shown ? '지금 한 번, 5~15분 뒤 한 번 더 알림이 와요.' : '5~15분 안에 테스트 알림이 와요.');
+    } catch(e){ toast(shown ? '실제 알림 테스트는 요청하지 못했어요. 인터넷 연결을 확인해 주세요.' : '요청하지 못했어요. 인터넷 연결을 확인해 주세요.'); }
   }
 
   function renderFamilyView(){
@@ -2133,7 +2216,6 @@ dialog h2{font-size:22px;font-weight:800;letter-spacing:-.03em}
     const id = el.dataset.id, tid = state.tripId, act = el.dataset.act;
     if(act === 'toggle-todo'){ if(find(state.todos, id)) put('todos/' + id + '/done', el.checked); }
     else if(act === 'toggle-item'){ if(tid && find(state.items, id)) put('items/' + tid + '/' + id + '/done', el.checked); }
-    else if(act === 'push-people'){ pushSave().catch(() => toast('저장하지 못했어요.')); }
     else if(act === 'toggle-place'){ if(tid && find(state.places, id)) put('places/' + tid + '/' + id + '/done', el.checked); }
     else if(act === 'toggle-check'){ if(tid && find(state.checks, id)) put('checks/' + tid + '/' + id + '/done', el.checked); }
   });
@@ -2142,6 +2224,8 @@ dialog h2{font-size:22px;font-weight:800;letter-spacing:-.03em}
   window.addEventListener('hashchange', refresh);
   window.addEventListener('online', () => { if(state.status !== 'ready') connect(); });
 
+  /* iPhone: never zoom in when a field is tapped (people can still pinch to zoom) */
+  if(isIOS){ const vp = document.querySelector('meta[name=viewport]'); if(vp) vp.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1'); }
   refresh();
   connect();
   if(pushSupported()){ navigator.serviceWorker.register('sw.js').then(pushCheck).catch(() => {}); }

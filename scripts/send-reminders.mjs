@@ -1,8 +1,8 @@
 /*
  * 우리 가족 달력 — reminder sender.
  * GitHub Actions runs this every 5 minutes. It reads the family plan from Firebase,
- * finds reminders that are due, and sends Web Push notifications to every device that
- * turned notifications on in the 가족 screen. No packages needed: Node's own crypto
+ * finds the reminders each device set for itself (/push/rem/<device>/<event>), and sends a
+ * Web Push notification to that device only when one is due. No packages needed: Node's own crypto
  * does the Web Push encryption (RFC 8291) and the VAPID signature (RFC 8292).
  * The private key comes from the repository secret VAPID_PRIVATE_KEY.
  */
@@ -83,12 +83,12 @@ export function occursOn(ev, d) {
   return d === s;
 }
 
-/* reminders whose time has come (within the last hour) */
-export function dueReminders(events, nowMs) {
-  const today = kstDate(nowMs), out = [];
-  for (const [id, ev] of Object.entries(events || {})) {
-    if (!ev || typeof ev !== 'object' || !(String(ev.remind) in REMIND) || ev.remind === '' || ev.remind == null) continue;
-    const mins = REMIND[String(ev.remind)];
+/* dates of one event whose reminder time has come (within the last hour) */
+export function dueDates(id, ev, remind, nowMs) {
+  const out = [];
+  if (!ev || typeof ev !== 'object' || remind === '' || remind == null || !(String(remind) in REMIND)) return out;
+  const today = kstDate(nowMs), mins = REMIND[String(remind)];
+  {
     for (let i = -1; i <= 2; i++) {
       const d = addDays(today, i);
       if (!occursOn(ev, d)) continue;
@@ -101,6 +101,17 @@ export function dueReminders(events, nowMs) {
   }
   return out;
 }
+/* every device's own reminders that are due now */
+export function dueReminders(events, rems, subs, nowMs) {
+  const out = [];
+  for (const [dev, map] of Object.entries(rems || {})) {
+    if (!subs || !subs[dev] || !map || typeof map !== 'object') continue;
+    for (const [id, remind] of Object.entries(map)) {
+      for (const r of dueDates(id, events && events[id], remind, nowMs)) out.push(Object.assign(r, { dev, key: dev + '_' + r.key }));
+    }
+  }
+  return out;
+}
 
 export function message(r, people, nowMs) {
   const ev = r.ev, today = kstDate(nowMs);
@@ -109,7 +120,6 @@ export function message(r, people, nowMs) {
   const body = [day + (ev.time ? ' ' + fmtTime(ev.time) : ''), who].filter(Boolean).join(' · ') + (ev.memo ? '\n' + String(ev.memo).split('\n')[0] : '');
   return { title: (ev.emoji ? ev.emoji + ' ' : '') + (ev.title || '일정'), body, tag: r.key, url: SITE_URL + '#cal' };
 }
-export function wants(sub, ev) { return !ev.who || !Array.isArray(sub.people) || !sub.people.length || sub.people.includes(ev.who); }
 
 /* ---------- Firebase and delivery ---------- */
 async function db(method, path, body) {
@@ -129,8 +139,8 @@ export async function push(sub, payload, privateKey) {
 
 export async function main(nowMs = Date.now(), privateKey = process.env.VAPID_PRIVATE_KEY) {
   if (!privateKey) { console.log('VAPID_PRIVATE_KEY secret is missing. Add it under Settings → Secrets and variables → Actions.'); process.exitCode = 1; return; }
-  const [events, people, subs, sent, tests] = await Promise.all([
-    db('GET', '/plan/events'), db('GET', '/plan/people'), db('GET', '/push/subs'), db('GET', '/push/sent'), db('GET', '/push/tests')
+  const [events, people, subs, rems, sent, tests] = await Promise.all([
+    db('GET', '/plan/events'), db('GET', '/plan/people'), db('GET', '/push/subs'), db('GET', '/push/rem'), db('GET', '/push/sent'), db('GET', '/push/tests')
   ]);
   const devices = Object.entries(subs || {}).filter(([, s]) => s && s.endpoint && s.keys && s.keys.p256dh && s.keys.auth);
   const gone = new Set(), log = { due: 0, sent: 0, failed: 0, tests: 0 };
@@ -145,20 +155,22 @@ export async function main(nowMs = Date.now(), privateKey = process.env.VAPID_PR
   };
 
   const mark = {};
-  for (const r of dueReminders(events, nowMs)) {
+  const ok = Object.fromEntries(devices);
+  for (const r of dueReminders(events, rems, ok, nowMs)) {
     if (sent && sent[r.key]) continue;
     log.due++;
-    const payload = message(r, people, nowMs);
-    for (const [id, s] of devices) if (wants(s, r.ev)) await deliver(id, s, payload);
+    await deliver(r.dev, ok[r.dev], message(r, people, nowMs));
     mark['sent/' + r.key] = nowMs;
   }
+  /* forget reminders for events that no longer exist */
+  for (const [dev, map] of Object.entries(rems || {})) for (const id of Object.keys(map || {})) if (!events || !events[id]) mark['rem/' + dev + '/' + id] = null;
   for (const [id, t] of Object.entries(tests || {})) {
     const s = subs && subs[id];
     if (s && s.endpoint && t) { log.tests++; await deliver(id, s, { title: '우리 가족 달력', body: '테스트 알림이에요. ' + (s.name ? s.name + '에서 ' : '') + '알림이 잘 켜져 있어요.', tag: 'test', url: SITE_URL }); }
     mark['tests/' + id] = null;
   }
   for (const [key, at] of Object.entries(sent || {})) if (!(nowMs - Number(at) < KEEP_SENT_MS)) mark['sent/' + key] = null;
-  for (const id of gone) mark['subs/' + id] = null;
+  for (const id of gone) { mark['subs/' + id] = null; mark['rem/' + id] = null; }
   if (Object.keys(mark).length) await db('PATCH', '/push', mark);
   console.log(`devices ${devices.length} · reminders due ${log.due} · tests ${log.tests} · delivered ${log.sent} · failed ${log.failed} · removed ${gone.size}`);
 }
