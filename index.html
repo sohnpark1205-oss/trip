@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>우리 가족 달력</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="theme-color" content="#F2F4F6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="가족 달력">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
@@ -50,6 +57,23 @@ h1,h2,h3,p{margin:0}
 
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .brand{font-weight:800;font-size:16px;letter-spacing:-.02em}
+.topacts{display:flex;align-items:center;gap:6px}
+.icon-btn{border:0;background:rgba(25,31,40,.06);width:36px;height:34px;border-radius:12px;display:grid;place-items:center;padding:0;color:var(--ink)}
+.icon-btn:hover{background:rgba(25,31,40,.1)}
+.icon-btn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.qbox{width:100%;height:48px;border:0;border-radius:16px;background:var(--surface);padding:0 16px;font-size:16px}
+.qgrp{display:flex;flex-direction:column;gap:2px}
+.qgrp h2{font-size:14px;font-weight:700;color:var(--muted);padding:12px 2px 4px}
+.qwhen{font-size:13px;font-weight:700;color:var(--accent);white-space:nowrap}
+.qwhen.past{color:var(--muted)}
+.skiprow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:4px 0}
+.pushrow{display:flex;flex-wrap:wrap;gap:8px}
+.pstate{display:flex;align-items:center;gap:8px;font-weight:700}
+.pstate i{width:9px;height:9px;border-radius:50%;background:var(--muted)}
+.pstate.on i{background:#2FA36B}
+.steps{margin:0;padding-left:20px;font-size:14px;display:flex;flex-direction:column;gap:4px}
+.pchk{display:flex;flex-wrap:wrap;gap:6px 14px}
+.pchk label{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600}
 .link-btn{border:0;background:rgba(25,31,40,.06);padding:7px 12px;border-radius:12px;font-size:13px;font-weight:700;color:var(--ink)}
 .link-btn:hover{background:rgba(25,31,40,.1)}
 .notice{background:var(--ink);color:#fff;padding:12px 16px;border-radius:16px;font-size:14px}
@@ -327,11 +351,16 @@ button.chip{background:var(--accent-soft);color:var(--accent)}
 .panel .hint + .hint{margin-top:-4px}
 
 /* bottom tab bar */
-.nav{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:4px;background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);padding:6px;border-radius:24px;box-shadow:0 10px 30px rgba(25,31,40,.16),0 0 0 1px rgba(25,31,40,.04);z-index:5}
-.nav button{border:0;background:transparent;color:var(--muted);font-weight:700;font-size:12px;padding:7px 22px 6px;border-radius:18px;display:flex;flex-direction:column;align-items:center;gap:1px;white-space:nowrap}
-.nav .ic{font-size:21px;line-height:1.2;filter:grayscale(1);opacity:.55}
-.nav button[aria-current="page"]{background:var(--accent-soft);color:var(--accent)}
-.nav button[aria-current="page"] .ic{filter:none;opacity:1}
+.nav{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;align-items:center;gap:2px;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);padding:6px 8px;border-radius:28px;box-shadow:0 10px 30px rgba(25,31,40,.16),0 0 0 1px rgba(25,31,40,.04);z-index:5}
+.nav button{border:0;background:transparent;color:#9AA1AC;font-weight:600;font-size:11px;width:58px;padding:5px 0 4px;border-radius:18px;display:flex;flex-direction:column;align-items:center;gap:2px;white-space:nowrap}
+.nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav button[aria-current="page"]{color:var(--accent)}
+.nav button[aria-current="page"] svg{stroke-width:2.1}
+.nav .add-btn{width:52px;height:52px;margin:0 6px;padding:0;border-radius:50%;background:var(--accent);color:#fff;justify-content:center;box-shadow:0 6px 16px rgba(61,107,255,.35)}
+.nav .add-btn:hover{background:var(--accent-press)}
+.nav .add-btn svg{width:26px;height:26px;stroke-width:2.2}
+.nav .add-btn:active{transform:scale(.94)}
+@media (prefers-reduced-motion:reduce){.nav .add-btn:active{transform:none}}
 
 /* dialogs */
 dialog{border:0;padding:0;background:var(--surface);color:var(--ink);width:min(460px,calc(100% - 32px));max-height:calc(100% - 32px);border-radius:28px;box-shadow:0 24px 70px rgba(0,0,0,.28);overflow:auto}
@@ -351,11 +380,27 @@ dialog h2{font-size:22px;font-weight:800;letter-spacing:-.03em}
 .sw span{display:block;width:100%;height:100%;border-radius:50%;background:var(--c)}
 .sw input:checked + span{box-shadow:0 0 0 3px var(--surface),0 0 0 5px var(--accent)}
 .sw input:focus-visible + span{outline:2px solid var(--accent);outline-offset:6px}
-.emojis{display:flex;flex-wrap:wrap;gap:6px;padding-top:2px}
-.emojis button{width:40px;height:40px;border:0;border-radius:12px;background:var(--soft);font-size:20px;display:grid;place-items:center;padding:0}
-.emojis button[aria-pressed="true"]{background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--accent)}
-.emojis input{width:84px;height:40px;padding:0 10px;text-align:center;font-size:16px}
+.emojis{display:flex;flex-direction:column;gap:8px;padding-top:2px}
+.ecats{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px;margin:-2px}
+.ecats::-webkit-scrollbar{display:none}
+.ecat{flex:none;border:0;background:var(--soft);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap}
+.ecat[aria-pressed="true"]{background:var(--ink);color:#fff}
+.egrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px}
+.egrid button{height:42px;border:0;border-radius:12px;background:var(--soft);font-size:22px;display:grid;place-items:center;padding:0}
+.egrid button[aria-pressed="true"]{background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--accent)}
+.emojis input{height:42px;padding:0 12px;font-size:16px}
 .fam{list-style:none;margin:0;padding:0}
+.fmem{list-style:none;margin:0;padding:0}
+.fmem li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.fmem li:first-child{border-top:0}
+.fmem .av{width:40px;height:40px;font-size:22px}
+.fmem .nm{flex:1;min-width:0;font-weight:700;font-size:16px;overflow-wrap:anywhere}
+.fmem .sw2{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
+.qa{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qa button{border:0;background:var(--soft);border-radius:16px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:2px}
+.qa button:hover{background:var(--accent-soft)}
+.qa b{font-size:15px;font-weight:700}
+.qa span{font-size:12px;color:var(--muted);font-weight:500}
 .fam li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
 .fam li:first-child{border-top:0}
 
@@ -370,7 +415,10 @@ dialog h2{font-size:22px;font-weight:800;letter-spacing:-.03em}
 <div class="app">
   <header class="top">
     <p class="brand">우리 가족 달력</p>
-    <button class="link-btn" data-act="share-page">링크 보내기</button>
+    <div class="topacts">
+      <button class="icon-btn" data-act="go" data-to="search" aria-label="검색"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
+      <button class="link-btn" data-act="share-page">링크 보내기</button>
+    </div>
   </header>
   <div id="notice" class="notice" hidden></div>
 
@@ -394,6 +442,26 @@ dialog h2{font-size:22px;font-weight:800;letter-spacing:-.03em}
     </form>
     <div class="card"><ul id="todoList" class="todos"></ul></div>
     <button class="btn plain sm" id="clearDone" data-act="clear-done" style="align-self:flex-start" hidden>완료한 일 지우기</button>
+  </section>
+
+  <!-- search -->
+  <section id="view-search" class="view" hidden>
+    <div class="vh"><h1>검색</h1></div>
+    <input type="search" id="q" class="qbox" placeholder="일정, 여행, 할 일 찾기" aria-label="검색어" autocomplete="off" enterkeyhint="search">
+    <div id="qRes"></div>
+  </section>
+
+  <!-- family -->
+  <section id="view-family" class="view" hidden>
+    <div class="vh"><h1>가족</h1><span id="famCount" class="cnt"></span></div>
+    <div class="card"><ul id="famView" class="fmem"></ul></div>
+    <button class="btn" id="famAdd" data-act="new-person" style="align-self:flex-start">구성원 추가</button>
+    <section class="panel" id="pushPanel"></section>
+    <section class="panel">
+      <h2>가족과 함께 쓰기</h2>
+      <p class="hint">이 페이지 링크를 받은 사람은 같은 달력을 함께 보고 고칠 수 있어요. 가족에게만 보내 주세요.</p>
+      <button class="btn plain sm" data-act="share-page" style="align-self:flex-start">링크 보내기</button>
+    </section>
   </section>
 
   <!-- trips -->
@@ -480,9 +548,11 @@ dialog h2{font-size:22px;font-weight:800;letter-spacing:-.03em}
 </div>
 
 <nav class="nav" aria-label="화면 전환">
-  <button data-act="go" data-to="cal" id="nav-cal"><span class="ic" aria-hidden="true">📅</span>달력</button>
-  <button data-act="go" data-to="todo" id="nav-todo"><span class="ic" aria-hidden="true">✅</span>할 일</button>
-  <button data-act="go" data-to="trips" id="nav-trips"><span class="ic" aria-hidden="true">✈️</span>여행</button>
+  <button data-act="go" data-to="cal" id="nav-cal"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>달력</span></button>
+  <button data-act="go" data-to="todo" id="nav-todo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="M8.5 12.2l2.4 2.4 4.6-5"/></svg><span>할 일</span></button>
+  <button class="add-btn" data-act="quick-add" id="nav-add" aria-label="추가"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13"/></svg></button>
+  <button data-act="go" data-to="trips" id="nav-trips"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M9 8V6.2C9 5.5 9.5 5 10.2 5h3.6c.7 0 1.2.5 1.2 1.2V8M9 11v9M15 11v9"/></svg><span>여행</span></button>
+  <button data-act="go" data-to="family" id="nav-family"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.8" r="3.2"/><path d="M3.3 19.5c.6-3.1 2.9-4.9 5.7-4.9s5.1 1.8 5.7 4.9"/><circle cx="16.8" cy="9.6" r="2.5"/><path d="M15.9 14.4c2.5-.1 4.3 1.4 4.9 4.1"/></svg><span>가족</span></button>
 </nav>
 
 <!-- event -->
@@ -513,15 +583,28 @@ dialog h2{font-size:22px;font-weight:800;letter-spacing:-.03em}
           <option value="weekly">매주</option>
           <option value="monthly">매달</option>
           <option value="yearly">매년</option>
+          <option value="lunar" id="optLunar">매년 (음력)</option>
         </select>
       </label>
     </div>
+    <p class="hint" id="evLunarHint" hidden></p>
     <label class="f" id="evEndWrap">끝나는 날 (여러 날 일정일 때만)
       <input type="date" id="evEnd">
     </label>
     <label class="f" id="evUntilWrap" hidden>반복을 끝낼 날 (비워 두면 계속)
       <input type="date" id="evUntil">
     </label>
+    <label class="f">알림
+      <select id="evRemind">
+        <option value="">알림 없음</option>
+        <option value="0">일정 시간에</option>
+        <option value="10">10분 전</option>
+        <option value="30">30분 전</option>
+        <option value="60">1시간 전</option>
+        <option value="1440">하루 전</option>
+      </select>
+    </label>
+    <p class="hint" id="evRemindHint" hidden></p>
     <label class="ck"><input type="checkbox" id="evDday"> 달력 위에 D-day로 보여 주기</label>
     <label class="f">링크 (지도, 예약 페이지 등)
       <input type="text" id="evLink" maxlength="600" placeholder="공유 링크를 붙여 넣으세요">
@@ -529,6 +612,11 @@ dialog h2{font-size:22px;font-weight:800;letter-spacing:-.03em}
     <label class="f">메모
       <textarea id="evMemo" maxlength="400"></textarea>
     </label>
+    <div class="skiprow" id="evSkipRow" hidden>
+      <button type="button" class="btn plain sm" id="evSkip" data-act="skip-day"></button>
+      <span id="evSkipInfo" class="hint"></span>
+      <button type="button" class="mini" id="evUnskip" data-act="unskip-all" hidden>모두 되살리기</button>
+    </div>
     <div class="dlg-acts">
       <button type="button" class="btn danger sm" id="evDelete" hidden>삭제</button>
       <button type="button" class="btn plain" data-act="close-dlg">취소</button>
@@ -722,6 +810,26 @@ dialog h2{font-size:22px;font-weight:800;letter-spacing:-.03em}
   </form>
 </dialog>
 
+<!-- quick add inside a trip -->
+<dialog id="addDlg" aria-labelledby="addDlgTitle">
+  <div class="dbody">
+    <h2 id="addDlgTitle">무엇을 추가할까요?</h2>
+    <div class="qa">
+      <button type="button" data-act="qa" data-id="plan"><b>일정</b><span>날짜별 할 일</span></button>
+      <button type="button" data-act="qa" data-id="spend"><b>쓴 돈</b><span>여행 중 지출</span></button>
+      <button type="button" data-act="qa" data-id="flight"><b>항공</b><span>예약</span></button>
+      <button type="button" data-act="qa" data-id="stay"><b>숙소</b><span>예약</span></button>
+      <button type="button" data-act="qa" data-id="move"><b>교통</b><span>렌터카·기차·버스</span></button>
+      <button type="button" data-act="qa" data-id="ticket"><b>입장권·투어</b><span>예약</span></button>
+      <button type="button" data-act="qa" data-id="place"><b>장소·맛집</b><span>가 볼 곳</span></button>
+      <button type="button" data-act="qa" data-id="pack"><b>준비물</b><span>챙길 것</span></button>
+    </div>
+    <div class="dlg-acts">
+      <button type="button" class="btn plain" data-act="close-dlg">닫기</button>
+    </div>
+  </div>
+</dialog>
+
 <!-- trip -->
 <dialog id="tripDlg" aria-labelledby="tripDlgTitle">
   <form id="tripForm" autocomplete="off">
@@ -777,6 +885,9 @@ dialog h2{font-size:22px;font-weight:800;letter-spacing:-.03em}
   /* Where the shared calendar is kept. Everyone who opens this page reads and writes here. */
   const DB_URL = 'https://sohnpark-cde70-default-rtdb.firebaseio.com';
   const ROOT = DB_URL.replace(/\/+$/, '') + '/plan';
+  /* push notifications: devices are kept outside the plan so they don't stream to every page */
+  const PUSH = DB_URL.replace(/\/+$/, '') + '/push';
+  const VAPID_PUBLIC = 'BAfoOrRFeGLTQw3h-tgfGtfaD-6qX8Yel3moSIZDs5jsRpAs11i-nr_iN2R9IEF8VqL0avu_o_cpk7CvG61qLAk';
 
   const $ = s => document.querySelector(s);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -784,9 +895,25 @@ dialog h2{font-size:22px;font-weight:800;letter-spacing:-.03em}
   const COLORS = ['coral','orange','amber','green','teal','blue','violet','pink'];
   const COLOR_NAMES = {coral:'코랄', orange:'주황', amber:'노랑', green:'초록', teal:'청록', blue:'파랑', violet:'보라', pink:'분홍'};
   const CAT_EMOJI = {see:'📸', food:'🍽️', move:'🚗', stay:'🏨', shop:'🛍️', etc:'📌'};
-  const P_EMOJIS = ['👩','👨','👧','👦','👶','👵','👴','🧑','🐶','🐱','🐰','🐻','🦊','🐯','🐼','🐥'];
-  const E_EMOJIS = ['🎂','🎉','🏫','📚','🎹','⚽','🏊','🏥','🦷','💊','💼','🛒','🍽️','☕','🧹','🚗','✈️','❤️'];
-  const TABS = [['sum','🧭','요약'], ['res','🎫','예약'], ['plan','🗓️','일정'], ['place','📍','장소'], ['cost','💰','경비'], ['pack','🧳','준비물']];
+  /* emoji pickers: [category name, emojis]. Emoji are stored as plain text, so each phone shows them in its own style. */
+  const P_EMOJIS = [
+    ['사람', ['👩','👨','👧','👦','👶','🧒','🧑','👵','👴','👱‍♀️','👱','🧔','👩‍🦱','👨‍🦱','👩‍🦰','👸','🤴','🙋‍♀️','🙋‍♂️','🦸','🧚','🧑‍🎓','👩‍💼','👨‍💼']],
+    ['동물', ['🐶','🐱','🐰','🐻','🐼','🦊','🐯','🦁','🐨','🐸','🐵','🐥','🐧','🦄','🐳','🐢','🐹','🐷','🦖','🐬','🦋','🐞','🐙','🦒']],
+    ['그 밖에', ['⭐','🌈','🌻','🌷','🍀','🌙','☀️','🍓','🍑','🍒','🎀','💙','💜','🧡','💚','⚽','🎮','🎵','🚀','👑','🍩','🧁','🌊','🔥']]
+  ];
+  const E_EMOJIS = [
+    ['기념일', ['🎂','🎉','🎁','🎈','🎊','💐','💍','❤️','🥂','🕯️','🙏','⭐','👶','🎄','🧧','🎃']],
+    ['학교', ['🏫','📚','✏️','📝','🎒','🔬','🧮','📖','🗣️','🖍️','🧑‍🏫','🎓','📐','🌏','💯','🔤']],
+    ['학원·취미', ['🎹','🎨','🎻','🥁','🎤','🎸','🧩','♟️','🎬','📷','🧶','🎮','🎲','📺','💃','🪄']],
+    ['운동', ['⚽','🏀','⚾','🎾','🏸','🏊','🚴','🥋','🤸','⛳','🏃','🧘','⛸️','🎿','🏓','🏐']],
+    ['병원', ['🏥','🦷','💊','💉','🩺','👓','💇','🧴','😷','🤒','🩹','👀']],
+    ['일·약속', ['💼','💻','📞','📅','🤝','🏦','📮','🏢','✍️','📌','⏰','💳','📄','🗳️','🚨','💡']],
+    ['집·생활', ['🛒','🧹','🧺','🍳','🗑️','🔧','🪴','🐶','🐱','🚗','⛽','🏠','📦','🧾','🛁','🧸']],
+    ['먹기', ['🍽️','☕','🍰','🍕','🍜','🍣','🥩','🍗','🍦','🍺','🍷','🥗','🍔','🥟','🍙','🍱']],
+    ['여행·나들이', ['✈️','🚄','🚌','🏨','🏖️','⛺','🏔️','🎡','🎢','🗺️','🧳','🚢','🌸','🍂','⛄','🌅']]
+  ];
+  const EMOJI_SETS = { evEmoji: E_EMOJIS, pEmoji: P_EMOJIS };
+  const TABS = [['sum','요약'], ['res','예약'], ['plan','일정'], ['place','장소'], ['cost','경비'], ['pack','준비물']];
   /* one booking shape for all four kinds; each kind only relabels and hides fields */
   const BK = {
     flight: { em:'✈️', name:'항공', title:'항공사', ph:'예: 대한항공', d1:'출발', d2:'도착', from:'출발 공항', to:'도착 공항', fromPh:'예: 김포', toPh:'예: 제주', cat:'move', empty:'항공편을 넣으면 일정표의 해당 날짜에 자동으로 나타나요.' },
@@ -911,11 +1038,35 @@ dialog h2{font-size:22px;font-weight:800;letter-spacing:-.03em}
   function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 2600); }
 
   /* ---------- repeating events ---------- */
+  /* Korean lunar calendar through the browser's own 'dangi' calendar. Returns 'M-D', 'L6-1' for a leap month, or '' if unsupported. */
+  let lunarSupport = null, lunarFmt = null;
+  const lunarCache = {};
+  function lunarOK(){
+    if(lunarSupport === null){ try { lunarSupport = new Intl.DateTimeFormat('ko-KR-u-ca-dangi').resolvedOptions().calendar === 'dangi'; } catch(e){ lunarSupport = false; } }
+    return lunarSupport;
+  }
+  function lunarMD(d){
+    if(lunarCache[d] !== undefined) return lunarCache[d];
+    let r = '';
+    if(lunarOK() && parseD(d)){
+      try {
+        lunarFmt = lunarFmt || new Intl.DateTimeFormat('ko-KR-u-ca-dangi', { month: 'numeric', day: 'numeric', timeZone: 'UTC' });
+        const parts = lunarFmt.formatToParts(new Date(d + 'T12:00:00Z'));
+        const m = (parts.find(x => x.type === 'month') || {}).value || '', dd = (parts.find(x => x.type === 'day') || {}).value || '';
+        const mn = (m.match(/\d+/) || [''])[0], dn = (dd.match(/\d+/) || [''])[0];
+        if(mn && dn) r = (/윤/.test(m) ? 'L' : '') + Number(mn) + '-' + Number(dn);
+      } catch(e){ r = ''; }
+    }
+    return (lunarCache[d] = r);
+  }
+  function lunarText(md){ const m = /^L?(\d+)-(\d+)$/.exec(md || ''); return m ? '음력 ' + m[1] + '월 ' + m[2] + '일' : ''; }
   function occursOn(ev, d){
     const s = ev.date; if(!s || d < s) return false;
     const r = ev.repeat;
     if(!r) return d <= (ev.end && ev.end > s ? ev.end : s);
     if(ev.until && d > ev.until) return false;
+    if(ev.skip && ev.skip[d]) return false;
+    if(r === 'lunar') return !!ev.lm && lunarMD(d) === ev.lm;
     if(r === 'weekly') return dayDiff(s, d) % 7 === 0;
     if(r === 'monthly') return d.slice(8) === s.slice(8);
     if(r === 'yearly') return d.slice(5) === s.slice(5);
@@ -933,8 +1084,10 @@ dialog h2{font-size:22px;font-weight:800;letter-spacing:-.03em}
     if(ev.repeat === 'weekly') return '매주 ' + WD[d.getDay()] + '요일';
     if(ev.repeat === 'monthly') return '매달 ' + d.getDate() + '일';
     if(ev.repeat === 'yearly') return '매년 ' + (d.getMonth()+1) + '월 ' + d.getDate() + '일';
+    if(ev.repeat === 'lunar') return '매년 ' + lunarText(ev.lm);
     return '';
   }
+  const REMIND = {'0':'일정 시간에 알림', '10':'10분 전 알림', '30':'30분 전 알림', '60':'1시간 전 알림', '1440':'하루 전 알림'};
   function shown(ev){ return !state.filter || !ev.who || ev.who === state.filter; }
   function dayEntries(d){
     return {
@@ -962,7 +1115,7 @@ dialog h2{font-size:22px;font-weight:800;letter-spacing:-.03em}
   function has(id){ return !!id && state.trips.some(t => t.id === id); }
   function route(){
     const h = location.hash.slice(1);
-    if(h === 'todo' || h === 'trips'){ state.view = h; state.tripId = null; }
+    if(h === 'todo' || h === 'trips' || h === 'family' || h === 'search'){ state.view = h; state.tripId = null; }
     else if(has(h)){ if(state.tripId !== h) state.tripTab = 'sum'; state.view = 'trip'; state.tripId = h; }
     else { state.view = 'cal'; state.tripId = null; }
   }
@@ -1026,12 +1179,14 @@ dialog h2{font-size:22px;font-weight:800;letter-spacing:-.03em}
   /* ---------- render ---------- */
   function render(){
     renderNotice();
-    ['cal','todo','trips','trip'].forEach(v => { $('#view-' + v).hidden = state.view !== v; });
+    ['cal','todo','trips','trip','family','search'].forEach(v => { $('#view-' + v).hidden = state.view !== v; });
     const navOn = state.view === 'trip' ? 'trips' : state.view;
-    ['cal','todo','trips'].forEach(v => { const b = $('#nav-' + v); if(v === navOn) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    ['cal','todo','trips','family'].forEach(v => { const b = $('#nav-' + v); if(v === navOn) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     if(state.view === 'cal') renderCal();
     else if(state.view === 'todo') renderTodo();
     else if(state.view === 'trips') renderTrips();
+    else if(state.view === 'family') renderFamilyView();
+    else if(state.view === 'search') renderSearch();
     else renderTrip();
     if(lastView !== state.view + (state.tripId || '')){ if(lastView !== null) window.scrollTo(0, 0); lastView = state.view + (state.tripId || ''); }
   }
@@ -1069,8 +1224,7 @@ dialog h2{font-size:22px;font-weight:800;letter-spacing:-.03em}
     } else {
       pEl.hidden = false;
       pEl.innerHTML = '<button class="pc all' + (!state.filter ? ' on' : '') + '" data-act="filter" data-id="" aria-pressed="' + (!state.filter) + '">전체</button>' +
-        state.people.map(p => '<button class="pc ' + colorCls(p.id) + (state.filter === p.id ? ' on' : '') + '" data-act="filter" data-id="' + esc(p.id) + '" aria-pressed="' + (state.filter === p.id) + '">' + avatar(p) + esc(p.name) + '</button>').join('') +
-        (ed ? '<button class="pc set" data-act="family">가족 설정</button>' : '');
+        state.people.map(p => '<button class="pc ' + colorCls(p.id) + (state.filter === p.id ? ' on' : '') + '" data-act="filter" data-id="' + esc(p.id) + '" aria-pressed="' + (state.filter === p.id) + '">' + avatar(p) + esc(p.name) + '</button>').join('');
     }
 
     /* month grid */
@@ -1117,7 +1271,7 @@ dialog h2{font-size:22px;font-weight:800;letter-spacing:-.03em}
       evs.forEach(ev => {
         const em = evEmoji(ev), sub = [person(ev.who) ? whoName(ev.who) : '', (!ev.repeat && ev.end && ev.end > ev.date) ? '~ ' + fmtK(ev.end) : ''].filter(Boolean).join(' · ');
         const inner = '<span class="tile sm">' + (em ? esc(em) : '<i></i>') + '</span><span class="t">' + esc(ev.title || '(이름 없음)') + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span><span class="mt">' + fmtTime(ev.time) + '</span>';
-        rows += ed ? '<button class="mrow ' + colorCls(ev.who) + '" data-act="edit-event" data-id="' + esc(ev.id) + '">' + inner + '</button>' : '<div class="mrow ' + colorCls(ev.who) + '">' + inner + '</div>';
+        rows += ed ? '<button class="mrow ' + colorCls(ev.who) + '" data-act="edit-event" data-id="' + esc(ev.id) + '" data-date="' + d + '">' + inner + '</button>' : '<div class="mrow ' + colorCls(ev.who) + '">' + inner + '</div>';
       });
       const hol = holiday(d);
       html += '<div class="mg d' + dow + (hol ? ' hol' : '') + (d === now ? ' today' : '') + (d === state.sel ? ' sel' : '') + (d < now ? ' past' : '') + '">' +
@@ -1136,9 +1290,9 @@ dialog h2{font-size:22px;font-weight:800;letter-spacing:-.03em}
       rows += '<li class="arow"><button class="abody" data-act="open-trip" data-id="' + esc(t.id) + '"><span class="tile">✈️</span><span class="amain"><span class="t">' + esc(t.name || '이름 없는 여행') + '</span><span class="meta">' + idx + '일차' + (t.dest ? ' · ' + esc(t.dest) : '') + ' · 여행 일정 ' + n + '개 보기 ›</span></span><span class="atime all">여행</span></button></li>';
     });
     e.events.forEach(ev => {
-      const link = cleanUrl(ev.link), em = evEmoji(ev), meta = [whoName(ev.who), repeatLabel(ev), (!ev.repeat && ev.end && ev.end > ev.date) ? fmtK(ev.date) + ' ~ ' + fmtK(ev.end) : ''].filter(Boolean).join(' · ');
+      const link = cleanUrl(ev.link), em = evEmoji(ev), meta = [whoName(ev.who), repeatLabel(ev), (!ev.repeat && ev.end && ev.end > ev.date) ? fmtK(ev.date) + ' ~ ' + fmtK(ev.end) : '', REMIND[ev.remind] || ''].filter(Boolean).join(' · ');
       const inner = '<span class="tile">' + (em ? esc(em) : '<i></i>') + '</span><span class="amain"><span class="t">' + esc(ev.title || '(이름 없음)') + '</span><span class="meta">' + esc(meta) + '</span>' + (ev.memo ? '<span class="memo">' + esc(ev.memo) + '</span>' : '') + '</span><span class="atime' + (ev.time ? '' : ' all') + '">' + (fmtTime(ev.time) || '하루 종일') + '</span>';
-      rows += '<li class="arow ' + colorCls(ev.who) + '">' + (ed ? '<button class="abody" data-act="edit-event" data-id="' + esc(ev.id) + '">' + inner + '</button>' : '<div class="abody">' + inner + '</div>') + (link ? anchor(link, linkLabel(link) + ' 열기', 'lnk') : '') + '</li>';
+      rows += '<li class="arow ' + colorCls(ev.who) + '">' + (ed ? '<button class="abody" data-act="edit-event" data-id="' + esc(ev.id) + '" data-date="' + d + '">' + inner + '</button>' : '<div class="abody">' + inner + '</div>') + (link ? anchor(link, linkLabel(link) + ' 열기', 'lnk') : '') + '</li>';
     });
     const emptyMsg = state.status === 'loading' ? '일정을 불러오는 중이에요.' : '이 날은 일정이 없어요 🌿';
     $('#agenda').innerHTML =
@@ -1247,7 +1401,7 @@ dialog h2{font-size:22px;font-weight:800;letter-spacing:-.03em}
     $('#tripHead').innerHTML =
       '<span class="dn">' + tripBadge(t) + '</span><h1>' + esc(t.name || '이름 없는 여행') + '</h1>' +
       '<div class="when"><span>' + (t.kind === 'abroad' ? '해외' : '국내') + '</span>' + (t.dest ? '<span>' + esc(t.dest) + '</span>' : '') + '<span>' + esc(range) + '</span>' + (span ? '<span>' + span + '</span>' : '') + '</div>';
-    $('#tripTabs').innerHTML = TABS.map(x => '<button class="tt" role="tab" data-act="trip-tab" data-id="' + x[0] + '" aria-selected="' + (tab === x[0]) + '"><span aria-hidden="true">' + x[1] + '</span>' + x[2] + '</button>').join('');
+    $('#tripTabs').innerHTML = TABS.map(x => '<button class="tt" role="tab" data-act="trip-tab" data-id="' + x[0] + '" aria-selected="' + (tab === x[0]) + '">' + x[1] + '</button>').join('');
     TABS.forEach(x => { $('#tab-' + x[0]).hidden = tab !== x[0]; });
     if(tab === 'sum') renderSummary(t);
     else if(tab === 'res') renderBookings();
@@ -1416,18 +1570,50 @@ dialog h2{font-size:22px;font-weight:800;letter-spacing:-.03em}
   function hide(d){ if(!d) return; if(d.close) d.close(); else d.removeAttribute('open'); }
   function disarm(btn, label){ btn.dataset.armed = ''; btn.textContent = label; }
   function armed(btn, warn){ if(!btn.dataset.armed){ btn.dataset.armed = '1'; btn.textContent = warn; return false; } return true; }
-  function syncRepeat(){ const r = !!$('#evRepeat').value; $('#evEndWrap').hidden = r; $('#evUntilWrap').hidden = !r; }
+  function syncRepeat(){
+    const r = $('#evRepeat').value; $('#evEndWrap').hidden = !!r; $('#evUntilWrap').hidden = !r;
+    const lh = $('#evLunarHint'), md = lunarMD($('#evDate').value).replace(/^L/, '');
+    lh.hidden = r !== 'lunar';
+    lh.textContent = !lunarOK() ? '이 브라우저는 음력 계산을 지원하지 않아요.' : (md ? lunarText(md) + ' 기준으로 매년 반복돼요.' + (/^L/.test(lunarMD($('#evDate').value)) ? ' 윤달이라 평달 날짜로 반복해요.' : '') : '날짜를 고르면 음력 날짜를 알려 드려요.');
+    const rm = $('#evRemind').value, rh = $('#evRemindHint');
+    const notes = [];
+    if(rm && !$('#evTime').value) notes.push(rm === '1440' ? '시간이 없는 일정은 전날 오후 8시에 알려 드려요.' : '시간이 없는 일정은 당일 오전 8시에 알려 드려요.');
+    if(rm && !pushOn) notes.push('이 기기에서 알림을 받으려면 가족 화면에서 알림을 켜 주세요.');
+    rh.hidden = !notes.length; rh.textContent = notes.join(' ');
+  }
+  ['#evDate', '#evTime', '#evRemind'].forEach(sel => $(sel).addEventListener('change', syncRepeat));
+  let skipDate = '';
+  function syncSkip(){
+    const ev = editingEvent, row = $('#evSkipRow');
+    const n = ev && ev.skip ? Object.keys(ev.skip).filter(k => ev.skip[k]).length : 0;
+    row.hidden = !(ev && ev.repeat && (skipDate || n));
+    $('#evSkip').hidden = !(skipDate && ev && occursOn(ev, skipDate));
+    if(skipDate) $('#evSkip').textContent = fmtK(skipDate) + ' 하루만 빼기';
+    $('#evSkipInfo').textContent = n ? '빠진 날 ' + n + '일' : '';
+    $('#evUnskip').hidden = !n;
+  }
 
-  function emojiRow(boxSel, inputId, options, current){
-    $(boxSel).innerHTML = options.map(e => '<button type="button" data-act="pick-emoji" data-id="' + e + '" data-to="' + inputId + '" aria-pressed="' + (e === current) + '" aria-label="' + e + '">' + e + '</button>').join('') +
-      '<input type="text" id="' + inputId + '" maxlength="8" placeholder="직접 입력" aria-label="이모지 직접 입력" value="' + esc(current || '') + '">';
+  function emojiGrid(inputId, list, current){
+    return list.map(e => '<button type="button" data-act="pick-emoji" data-id="' + e + '" data-to="' + inputId + '" aria-pressed="' + (e === current) + '" aria-label="' + e + '">' + e + '</button>').join('');
+  }
+  function emojiRow(boxSel, inputId, groups, current){
+    let ci = groups.findIndex(g => g[1].indexOf(current) >= 0); if(ci < 0) ci = 0;
+    $(boxSel).innerHTML =
+      '<div class="ecats">' + groups.map((g, i) => '<button type="button" class="ecat" data-act="emoji-cat" data-id="' + i + '" data-to="' + inputId + '" aria-pressed="' + (i === ci) + '">' + g[0] + '</button>').join('') + '</div>' +
+      '<div class="egrid" id="' + inputId + '-grid">' + emojiGrid(inputId, groups[ci][1], current) + '</div>' +
+      '<input type="text" id="' + inputId + '" maxlength="12" placeholder="직접 입력 (키보드의 이모지)" aria-label="이모지 직접 입력" value="' + esc(current || '') + '">';
+  }
+  function emojiCat(inputId, ci){
+    const groups = EMOJI_SETS[inputId], inp = document.getElementById(inputId); if(!groups || !groups[ci] || !inp) return;
+    document.getElementById(inputId + '-grid').innerHTML = emojiGrid(inputId, groups[ci][1], firstG(inp.value));
+    inp.parentNode.querySelectorAll('.ecat').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.id) === ci)));
   }
   function syncEmoji(input){
     const v = firstG(input.value);
-    input.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === v)));
+    input.parentNode.querySelectorAll('.egrid button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === v)));
   }
-  function openEventDlg(ev){
-    editingEvent = ev || null;
+  function openEventDlg(ev, onDate){
+    editingEvent = ev || null; skipDate = ev && onDate ? onDate : '';
     $('#evDlgTitle').textContent = ev ? '일정 수정' : '일정 추가';
     $('#evTitle').value = ev ? ev.title || '' : '';
     emojiRow('#evEmojis', 'evEmoji', E_EMOJIS, ev ? ev.emoji || '' : '');
@@ -1438,10 +1624,12 @@ dialog h2{font-size:22px;font-weight:800;letter-spacing:-.03em}
     $('#evEnd').value = ev && !ev.repeat && ev.end ? ev.end : '';
     $('#evUntil').value = ev && ev.repeat && ev.until ? ev.until : '';
     $('#evDday').checked = !!(ev && ev.dday);
+    $('#evRemind').value = ev && REMIND[ev.remind] ? String(ev.remind) : '';
+    $('#optLunar').disabled = !lunarOK();
     $('#evLink').value = ev ? ev.link || '' : '';
     $('#evMemo').value = ev ? ev.memo || '' : '';
     $('#evDelete').hidden = !ev; disarm($('#evDelete'), '삭제');
-    syncRepeat(); show($('#evDlg')); if(!ev) $('#evTitle').focus();
+    syncRepeat(); syncSkip(); show($('#evDlg')); if(!ev) $('#evTitle').focus();
   }
   $('#evRepeat').addEventListener('change', syncRepeat);
   $('#evForm').addEventListener('submit', e => {
@@ -1453,9 +1641,15 @@ dialog h2{font-size:22px;font-weight:800;letter-spacing:-.03em}
     const data = {
       title, emoji: firstG($('#evEmoji').value), date, time: $('#evTime').value, who: $('#evWho').value, repeat,
       end: !repeat && end > date ? end : '', until: repeat && until >= date ? until : '',
-      dday: $('#evDday').checked, link, memo: $('#evMemo').value.trim(),
+      dday: $('#evDday').checked, link, memo: $('#evMemo').value.trim(), remind: $('#evRemind').value,
       createdAt: old && old.createdAt ? old.createdAt : Date.now()
     };
+    if(repeat === 'lunar'){
+      const md = lunarMD(date).replace(/^L/, '');
+      if(!md){ toast('이 브라우저에서는 음력 반복을 만들 수 없어요.'); return; }
+      data.lm = md;
+    }
+    if(old && old.skip && repeat) data.skip = old.skip;
     hide($('#evDlg'));
     const dd = parseD(date); state.sel = date; state.y = dd.getFullYear(); state.m = dd.getMonth();
     put('events/' + (old ? old.id : newId('e')), data);
@@ -1466,6 +1660,140 @@ dialog h2{font-size:22px;font-weight:800;letter-spacing:-.03em}
     hide($('#evDlg')); del('events/' + ev.id);
   });
 
+  /* ---------- search ---------- */
+  function renderSearch(){
+    const q = $('#q').value.trim().toLowerCase(), now = iso(today()), box = $('#qRes');
+    if(!q){ box.innerHTML = '<p class="hint" style="padding:8px 2px">일정 이름이나 메모, 여행, 할 일을 찾을 수 있어요.</p>'; return; }
+    const hit = (...xs) => xs.some(x => String(x || '').toLowerCase().indexOf(q) >= 0);
+    const evs = state.events.filter(ev => hit(ev.title, ev.memo, ev.emoji, whoName(ev.who))).map(ev => {
+      const nx = nextOcc(ev, now), last = !nx ? (ev.repeat ? '' : (ev.end && ev.end > ev.date ? ev.end : ev.date)) : '';
+      return { ev, when: nx || last, past: !nx };
+    }).filter(x => x.when).sort((a, b) => a.past !== b.past ? (a.past ? 1 : -1) : (a.past ? b.when.localeCompare(a.when) : a.when.localeCompare(b.when)));
+    const trips = state.trips.filter(t => hit(t.name, t.dest));
+    const todos = state.todos.filter(t => hit(t.text));
+    let html = '';
+    if(evs.length) html += '<section class="card qgrp"><h2>일정 ' + evs.length + '</h2>' + evs.map(x => {
+      const ev = x.ev, em = evEmoji(ev), sub = [person(ev.who) ? whoName(ev.who) : '', repeatLabel(ev), fmtTime(ev.time)].filter(Boolean).join(' · ');
+      return '<button class="mrow ' + colorCls(ev.who) + '" data-act="goto-event" data-id="' + x.when + '"><span class="tile sm">' + (em ? esc(em) : '<i></i>') + '</span><span class="t">' + esc(ev.title || '') + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span><span class="qwhen' + (x.past ? ' past' : '') + '">' + (x.when === now ? '오늘' : fmtK(x.when)) + '</span></button>';
+    }).join('') + '</section>';
+    if(trips.length) html += '<section class="card qgrp"><h2>여행 ' + trips.length + '</h2>' + trips.map(t => '<button class="mrow" data-act="open-trip" data-id="' + esc(t.id) + '"><span class="tile sm">✈️</span><span class="t">' + esc(t.name || '') + (t.dest ? '<small>' + esc(t.dest) + '</small>' : '') + '</span><span class="qwhen' + ((t.end || t.start || '') < now ? ' past' : '') + '">' + (t.start ? fmtK(t.start) : '') + '</span></button>').join('') + '</section>';
+    if(todos.length) html += '<section class="card qgrp"><h2>할 일 ' + todos.length + '</h2>' + todos.map(t => '<button class="mrow" data-act="go" data-to="todo"><span class="tile sm">' + (t.done ? '☑️' : '⬜') + '</span><span class="t">' + esc(t.text) + (person(t.who) ? '<small>' + esc(whoName(t.who)) + '</small>' : '') + '</span><span class="qwhen past">' + (t.done ? '완료' : '') + '</span></button>').join('') + '</section>';
+    box.innerHTML = html || '<p class="hint" style="padding:8px 2px">"' + esc($('#q').value.trim()) + '"(으)로 찾은 내용이 없어요.</p>';
+  }
+  $('#q').addEventListener('input', renderSearch);
+
+  /* ---------- push notifications ---------- */
+  let pushOn = false, pushBusy = false, pushInfo = null;
+  const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  function standalone(){ return navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches); }
+  function pushSupported(){ return location.protocol === 'https:' && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+  function deviceId(){
+    let id = null; try { id = localStorage.getItem('push-id'); } catch(e){}
+    if(!id){ id = newId('d'); try { localStorage.setItem('push-id', id); } catch(e){} }
+    return id;
+  }
+  function b64uToBytes(s){ const b = atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)); return Uint8Array.from(b, c => c.charCodeAt(0)); }
+  async function pushCheck(){
+    if(!pushSupported()){ pushOn = false; return; }
+    try {
+      const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription();
+      pushOn = !!sub && Notification.permission === 'granted';
+      if(pushOn && !pushInfo){ const r = await fetch(PUSH + '/subs/' + deviceId() + '.json'); pushInfo = r.ok ? await r.json() : null; }
+    } catch(e){ pushOn = false; }
+    if(state.view === 'family') renderPush();
+  }
+  function pushPeople(){ return state.people.filter(p => { const el = document.getElementById('pp-' + p.id); return el && el.checked; }).map(p => p.id); }
+  function renderPush(){
+    const box = $('#pushPanel'); if(!box) return;
+    let body = '';
+    if(location.protocol !== 'https:') body = '<p class="hint">깃허브 주소로 열었을 때 이 기기에서 알림을 켤 수 있어요.</p>';
+    else if(isIOS && !standalone()) body = '<p class="hint">아이폰은 홈 화면에 추가한 앱에서만 알림을 받을 수 있어요.</p><ol class="steps"><li>사파리 아래쪽 공유 버튼을 누르고 <b>홈 화면에 추가</b>를 고르세요.</li><li>홈 화면에 생긴 <b>가족 달력</b> 아이콘으로 여세요.</li><li>가족 화면에서 이 칸의 <b>알림 받기</b>를 누르세요.</li></ol>';
+    else if(!pushSupported()) body = '<p class="hint">이 브라우저에서는 알림을 받을 수 없어요. 크롬이나 사파리(홈 화면 앱)로 열어 주세요.</p>';
+    else if(Notification.permission === 'denied') body = '<p class="hint">이 기기에서 알림이 차단돼 있어요. 폰 설정에서 이 앱(또는 브라우저)의 알림을 허용한 뒤 다시 열어 주세요.</p>';
+    else {
+      const sel = pushInfo && Array.isArray(pushInfo.people) ? pushInfo.people : [];
+      const chk = state.people.length ? '<p class="hint">누구 일정 알림을 받을까요? "가족 모두" 일정은 항상 받아요.</p><div class="pchk">' + state.people.map(p => '<label><input type="checkbox" id="pp-' + esc(p.id) + '" data-act="push-people"' + (!sel.length || sel.indexOf(p.id) >= 0 ? ' checked' : '') + '>' + esc(p.name) + '</label>').join('') + '</div>' : '';
+      body = pushOn
+        ? '<p class="pstate on"><i></i>이 기기는 알림을 받고 있어요' + (pushInfo && pushInfo.name ? ' (' + esc(pushInfo.name) + ')' : '') + '</p>' + chk +
+          '<div class="pushrow"><button class="btn plain sm" data-act="push-test"' + (pushBusy ? ' disabled' : '') + '>테스트 알림 보내기</button><button class="btn plain sm" data-act="push-off"' + (pushBusy ? ' disabled' : '') + '>알림 끄기</button></div>'
+        : '<p class="pstate"><i></i>이 기기는 알림을 받지 않아요</p><input type="text" id="pushName" maxlength="20" placeholder="이 기기 이름 (예: 엄마 폰)" aria-label="이 기기 이름">' + chk +
+          '<div class="pushrow"><button class="btn sm" data-act="push-on"' + (pushBusy ? ' disabled' : '') + '>이 기기에서 알림 받기</button></div>';
+    }
+    box.innerHTML = '<h2>알림</h2>' + body + '<p class="hint">일정을 만들 때 "알림"을 고르면 정해진 시간에 알려 드려요. 몇 분 늦게 올 수 있어요.</p>';
+  }
+  async function pushSave(extra){
+    const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription(); if(!sub) return false;
+    const all = state.people.length && pushPeople().length === state.people.length;
+    const rec = Object.assign({}, sub.toJSON(), { name: (pushInfo && pushInfo.name) || '', people: all ? [] : pushPeople(), ios: isIOS, at: Date.now() }, extra || {});
+    const r = await fetch(PUSH + '/subs/' + deviceId() + '.json', { method: 'PUT', body: JSON.stringify(rec) });
+    if(!r.ok) throw new Error('save'); pushInfo = rec; return true;
+  }
+  async function pushEnable(){
+    if(pushBusy) return; pushBusy = true; renderPush();
+    const name = ($('#pushName') && $('#pushName').value.trim()) || '';
+    try {
+      const perm = await Notification.requestPermission();
+      if(perm !== 'granted'){ toast('알림을 허용해야 받을 수 있어요.'); return; }
+      const reg = await navigator.serviceWorker.ready;
+      let sub = await reg.pushManager.getSubscription();
+      if(!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uToBytes(VAPID_PUBLIC) });
+      await pushSave({ name });
+      pushOn = true; toast('이 기기에서 알림을 받아요.');
+      try { reg.showNotification('우리 가족 달력', { body: '알림이 이렇게 와요.', icon: 'icon-192.png', tag: 'hello' }); } catch(e){}
+    } catch(e){ toast('알림을 켜지 못했어요. 잠시 후 다시 시도해 주세요.'); }
+    finally { pushBusy = false; renderPush(); syncRepeat(); }
+  }
+  async function pushDisable(){
+    if(pushBusy) return; pushBusy = true; renderPush();
+    try {
+      const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription();
+      if(sub) await sub.unsubscribe();
+      await fetch(PUSH + '/subs/' + deviceId() + '.json', { method: 'DELETE' });
+      pushOn = false; pushInfo = null; toast('이 기기의 알림을 껐어요.');
+    } catch(e){ toast('알림을 끄지 못했어요.'); }
+    finally { pushBusy = false; renderPush(); }
+  }
+  async function pushTest(){
+    try {
+      const r = await fetch(PUSH + '/tests/' + deviceId() + '.json', { method: 'PUT', body: JSON.stringify({ at: Date.now() }) });
+      if(!r.ok) throw new Error('test');
+      toast('5~15분 안에 테스트 알림이 와요.');
+    } catch(e){ toast('요청하지 못했어요. 인터넷 연결을 확인해 주세요.'); }
+  }
+
+  function renderFamilyView(){
+    const ed = editable();
+    $('#famCount').textContent = state.people.length ? state.people.length + '명' : '';
+    $('#famView').innerHTML = state.people.length ? state.people.map(p =>
+      '<li class="' + colorCls(p.id) + '">' + avatar(p) + '<span class="nm">' + esc(p.name) + '</span><i class="sw2" aria-hidden="true"></i>' +
+      (ed ? '<button class="mini" data-act="edit-person" data-id="' + esc(p.id) + '">수정</button>' : '') + '</li>').join('')
+      : '<li><span class="hint">가족을 추가하면 일정과 할 일을 사람별 색으로 구분할 수 있어요.</span></li>';
+    $('#famAdd').hidden = !ed;
+    renderPush();
+  }
+  function quickAdd(){
+    if(!editable()){ toast('저장소에 연결된 뒤에 추가할 수 있어요.'); return; }
+    const v = state.view;
+    if(v === 'cal') openEventDlg(null);
+    else if(v === 'todo'){ const inp = $('#tdText'); inp.scrollIntoView({ block: 'center' }); inp.focus(); }
+    else if(v === 'trips') openTripDlg(null);
+    else if(v === 'family') openPersonDlg(null);
+    else if(v === 'search') openEventDlg(null);
+    else if(v === 'trip') show($('#addDlg'));
+  }
+  function tripQuick(kind){
+    const t = curTrip(); hide($('#addDlg')); if(!t) return;
+    if(kind === 'plan'){
+      const now = iso(today()), days = tripDays(t);
+      openItemDlg(null, days.indexOf(now) >= 0 ? now : (days[0] || ''));
+    }
+    else if(kind === 'spend') openSpendDlg(null);
+    else if(BK[kind]) openBookingDlg(kind, null);
+    else if(kind === 'place' || kind === 'pack'){
+      state.tripTab = kind; render();
+      const inp = $(kind === 'place' ? '#plName' : '#checkText'); inp.scrollIntoView({ block: 'center' }); inp.focus();
+    }
+  }
   function renderFamily(){
     $('#famList').innerHTML = state.people.length ? state.people.map(p => '<li class="' + colorCls(p.id) + '">' + avatar(p) + '<span>' + esc(p.name) + '</span><button class="mini" data-act="edit-person" data-id="' + esc(p.id) + '">수정</button></li>').join('') : '<li><span class="hint" style="font-weight:500">아직 추가한 가족이 없어요.</span></li>';
   }
@@ -1745,6 +2073,7 @@ dialog h2{font-size:22px;font-weight:800;letter-spacing:-.03em}
   document.addEventListener('click', e => {
     const el = e.target.closest('[data-act]'); if(!el) return;
     const act = el.dataset.act, id = el.dataset.id, tid = state.tripId;
+    if(act === 'emoji-cat'){ emojiCat(el.dataset.to, Number(id)); return; }
     if(act === 'pick-emoji'){ const inp = document.getElementById(el.dataset.to); inp.value = firstG(inp.value) === id ? '' : id; syncEmoji(inp); return; }
     if(act === 'go'){ go(el.dataset.to); }
     else if(act === 'open-trip'){ go(id); }
@@ -1757,11 +2086,19 @@ dialog h2{font-size:22px;font-weight:800;letter-spacing:-.03em}
     }
     else if(act === 'this-month'){ pickDay(iso(today())); render(); }
     else if(act === 'filter'){ state.filter = id || null; render(); }
-    else if(act === 'family'){ renderFamily(); show($('#famDlg')); }
+    else if(act === 'family'){ go('family'); }
+    else if(act === 'quick-add'){ quickAdd(); }
+    else if(act === 'qa'){ tripQuick(id); }
     else if(act === 'new-person'){ openPersonDlg(null); }
     else if(act === 'edit-person'){ const p = person(id); if(p) openPersonDlg(p); }
     else if(act === 'new-event'){ openEventDlg(null); }
-    else if(act === 'edit-event'){ const ev = find(state.events, id); if(ev) openEventDlg(ev); }
+    else if(act === 'edit-event'){ const ev = find(state.events, id); if(ev) openEventDlg(ev, el.dataset.date || ''); }
+    else if(act === 'goto-event'){ pickDay(id); go('cal'); setTimeout(() => { const a = $('#agenda'); if(a) a.scrollIntoView({ block: 'start' }); }, 60); }
+    else if(act === 'skip-day'){ const ev = editingEvent; if(ev && skipDate){ hide($('#evDlg')); put('events/' + ev.id + '/skip/' + skipDate, true); toast(fmtK(skipDate) + '만 뺐어요.'); } }
+    else if(act === 'unskip-all'){ const ev = editingEvent; if(ev){ hide($('#evDlg')); del('events/' + ev.id + '/skip'); toast('빠졌던 날을 모두 되살렸어요.'); } }
+    else if(act === 'push-on'){ pushEnable(); }
+    else if(act === 'push-off'){ pushDisable(); }
+    else if(act === 'push-test'){ pushTest(); }
     else if(act === 'del-todo'){ del('todos/' + id); }
     else if(act === 'clear-done'){ const done = state.todos.filter(t => t.done); if(done.length) delMany(done.map(t => 'todos/' + t.id)); }
     else if(act === 'trip-tab'){ state.tripTab = id; render(); window.scrollTo(0, 0); }
@@ -1796,6 +2133,7 @@ dialog h2{font-size:22px;font-weight:800;letter-spacing:-.03em}
     const id = el.dataset.id, tid = state.tripId, act = el.dataset.act;
     if(act === 'toggle-todo'){ if(find(state.todos, id)) put('todos/' + id + '/done', el.checked); }
     else if(act === 'toggle-item'){ if(tid && find(state.items, id)) put('items/' + tid + '/' + id + '/done', el.checked); }
+    else if(act === 'push-people'){ pushSave().catch(() => toast('저장하지 못했어요.')); }
     else if(act === 'toggle-place'){ if(tid && find(state.places, id)) put('places/' + tid + '/' + id + '/done', el.checked); }
     else if(act === 'toggle-check'){ if(tid && find(state.checks, id)) put('checks/' + tid + '/' + id + '/done', el.checked); }
   });
@@ -1806,6 +2144,7 @@ dialog h2{font-size:22px;font-weight:800;letter-spacing:-.03em}
 
   refresh();
   connect();
+  if(pushSupported()){ navigator.serviceWorker.register('sw.js').then(pushCheck).catch(() => {}); }
 })();
 </script>
 </body>
