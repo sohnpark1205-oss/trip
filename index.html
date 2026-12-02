@@ -1234,6 +1234,9 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
   };
   let tree = {};
   let es = null, loadTimer = null, retryTimer = null, lastView = null;
+  /* phones pause the live connection when the app is in the background; reconnect quietly instead of showing a warning */
+  let quietUntil = 0, retryDelay = 0, hiddenAt = 0, cacheTimer = null;
+  const CACHE_KEY = 'plan-cache-v1';
   let editingItem = null, editingTrip = null, editingEvent = null, editingPerson = null, editingBooking = null, bookingType = 'flight';
 
   /* ---------- small helpers ---------- */
@@ -1242,7 +1245,7 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
   function cat(c){ return Object.prototype.hasOwnProperty.call(CATS, c) ? c : 'etc'; }
   function find(arr, id){ return arr.find(x => x.id === id) || null; }
   function curTrip(){ return find(state.trips, state.tripId); }
-  function editable(){ return state.status === 'ready' || state.status === 'reconnecting'; }
+  function editable(){ return state.status === 'ready' || state.status === 'reconnecting' || state.status === 'cached'; }
   function byCreated(a, b){ return (a.createdAt || 0) - (b.createdAt || 0); }
   function ordOf(x){ const o = x.it ? x.it.ord : x.ord; return typeof o === 'number' ? o : (x.createdAt || 0); }
   function sortItems(a, b){ return String(a.time || '99').localeCompare(String(b.time || '99')) || ordOf(a) - ordOf(b) || byCreated(a, b); }
@@ -1296,7 +1299,7 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
   function anchor(u, text, cls){ return '<a class="' + cls + '" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(text) + ' ↗</a>'; }
 
   let toastTimer;
-  function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 2600); }
+  function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), Math.max(2600, String(msg).length * 80)); }
 
   /* ---------- repeating events ---------- */
   /* Korean lunar calendar through the browser's own 'dangi' calendar. Returns 'M-D', 'L6-1' for a leap month, or '' if unsupported. */
@@ -1417,13 +1420,30 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
     if(!msg) return;
     if(isPatch && msg.data && typeof msg.data === 'object') Object.keys(msg.data).forEach(k => setAt((msg.path || '') + '/' + k, msg.data[k]));
     else setAt(msg.path, msg.data);
-    clearTimeout(loadTimer); state.status = 'ready'; refresh();
+    clearTimeout(loadTimer); state.status = 'ready'; retryDelay = 0; saveCache(); refresh();
   }
+  /* the last copy is kept on the phone so the app opens instantly; the live copy replaces it a moment later */
+  function saveCache(){
+    clearTimeout(cacheTimer);
+    cacheTimer = setTimeout(() => { try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), url: ROOT, tree })); } catch(e){} }, 800);
+  }
+  function loadCache(){
+    try {
+      const c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+      if(c && c.url === ROOT && c.tree && typeof c.tree === 'object'){ tree = c.tree; return true; }
+    } catch(e){}
+    return false;
+  }
+  function grace(ms){ quietUntil = Math.max(quietUntil, Date.now() + ms); setTimeout(renderNotice, ms + 100); }
   function connect(){
     clearTimeout(retryTimer); clearTimeout(loadTimer);
     if(es){ try { es.close(); } catch(e){} es = null; }
     if(typeof EventSource === 'undefined'){ state.status = 'error'; render(); return; }
-    loadTimer = setTimeout(() => { if(state.status === 'loading'){ state.status = 'slow'; render(); } }, 10000);
+    grace(6000);
+    loadTimer = setTimeout(() => {
+      if(state.status === 'loading'){ state.status = 'slow'; render(); }
+      else if(state.status === 'cached'){ state.status = 'reconnecting'; render(); }
+    }, 10000);
     let src;
     try { src = es = new EventSource(ROOT + '.json'); }
     catch(e){ clearTimeout(loadTimer); state.status = 'blocked'; render(); return; }
@@ -1432,13 +1452,25 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
     const denied = () => { state.status = 'denied'; try { src.close(); } catch(e){} render(); };
     src.addEventListener('cancel', denied);
     src.addEventListener('auth_revoked', denied);
+    src.addEventListener('keep-alive', () => { if(src === es && state.status === 'reconnecting'){ state.status = 'ready'; render(); } });
     src.onerror = () => {
       if(src !== es) return;
-      if(src.readyState === 2){ state.status = 'error'; clearTimeout(retryTimer); retryTimer = setTimeout(connect, 15000); }
-      else if(state.status === 'ready'){ state.status = 'reconnecting'; }
+      grace(6000);
+      if(src.readyState === 2){
+        state.status = (state.status === 'loading' || state.status === 'slow' || state.status === 'error') && !Object.keys(tree).length ? 'error' : 'reconnecting';
+        retryDelay = retryDelay ? Math.min(retryDelay * 2, 30000) : 1500;
+        clearTimeout(retryTimer); retryTimer = setTimeout(connect, retryDelay);
+      }
+      else if(state.status === 'ready' || state.status === 'cached'){ state.status = 'reconnecting'; }
       render();
     };
   }
+  /* coming back to the app after a while: the old stream is often silently dead, so open a fresh one */
+  document.addEventListener('visibilitychange', () => {
+    if(document.hidden){ hiddenAt = Date.now(); return; }
+    if((hiddenAt && Date.now() - hiddenAt > 20000) || (state.status !== 'ready' && state.status !== 'blocked' && state.status !== 'denied')) connect();
+  });
+  window.addEventListener('pageshow', e => { if(e.persisted && state.status !== 'blocked' && state.status !== 'denied') connect(); });
 
   /* ---------- render ---------- */
   function render(){
@@ -1462,7 +1494,8 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
     else if(state.status === 'blocked') msg = '이 화면은 미리보기라서 저장소에 연결할 수 없어요. 깃허브 주소로 열면 저장된 일정이 보이고 수정도 할 수 있어요.';
     else if(state.status === 'error') msg = '저장소에 연결하지 못했어요. 인터넷 연결을 확인해 주세요. 잠시 후 다시 연결해 볼게요.';
     else if(state.status === 'slow') msg = '저장소 응답이 늦어지고 있어요. 조금만 기다려 주세요.';
-    else if(state.status === 'reconnecting') msg = '연결이 잠깐 끊겼어요. 다시 연결하는 중이라 보이는 내용이 최신이 아닐 수 있어요.';
+    else if(state.status === 'reconnecting') msg = '다시 연결하는 중이에요. 보이는 내용이 최신이 아닐 수 있어요.';
+    if((state.status === 'error' || state.status === 'reconnecting' || state.status === 'slow') && Date.now() < quietUntil) msg = '';
     const n = $('#notice'); n.hidden = !msg; n.textContent = msg;
   }
 
@@ -1910,6 +1943,7 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
     $('#evUntil').value = ev && ev.repeat && ev.until ? ev.until : '';
     $('#evDday').checked = !!(ev && ev.dday);
     $('#evRemind').value = ev && REMIND[myRem[ev.id]] ? String(myRem[ev.id]) : '';
+    $('#evRemind').dataset.orig = $('#evRemind').value;
     $('#optLunar').disabled = !lunarOK();
     $('#evLink').value = ev ? ev.link || '' : '';
     $('#evMemo').value = ev ? ev.memo || '' : '';
@@ -1939,7 +1973,15 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
     const dd = parseD(date); state.sel = date; state.y = dd.getFullYear(); state.m = dd.getMonth();
     const eid = old ? old.id : newId('e');
     put('events/' + eid, data);
-    if(pushOn) setMyRem(eid, $('#evRemind').value);
+    /* only touch the reminder when it was changed here, so saving an event never clears a reminder that hadn't loaded yet */
+    const rv = $('#evRemind').value;
+    if(pushOn && rv !== ($('#evRemind').dataset.orig || '')){
+      setMyRem(eid, rv);
+      if(rv){
+        const at = fireFor(Object.assign({ id: eid }, data), rv);
+        toast(at ? '저장했어요. ' + whenText(at) + '에 이 기기로 알림이 와요.' : '저장했어요. 앞으로 울릴 날짜가 없어서 알림은 오지 않아요.');
+      } else toast('이 기기의 알림을 껐어요.');
+    }
   });
   $('#evDelete').addEventListener('click', function(){
     const ev = editingEvent; if(!ev) return;
@@ -2064,6 +2106,16 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
     if(m){ x.setHours(+m[1], +m[2], 0, 0); return x.getTime() - mins * 60000; }
     if(mins === 1440){ x.setDate(x.getDate() - 1); x.setHours(20, 0, 0, 0); } else x.setHours(8, 0, 0, 0);
     return x.getTime();
+  }
+  function fireFor(ev, v){
+    const now = Date.now(); let from = iso(today());
+    for(let i = 0; i < 3; i++){
+      const d = nextOcc(ev, from); if(!d || (!ev.repeat && d !== ev.date)) return null;
+      const at = fireAtOf(ev, d, Number(v));
+      if(at >= now - 60000) return at;
+      const x = parseD(d); x.setDate(x.getDate() + 1); from = iso(x);
+    }
+    return null;
   }
   function nextReminder(){
     const now = Date.now(); let best = null;
@@ -3030,10 +3082,11 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
 
   document.addEventListener('input', e => { if(e.target.id === 'evEmoji' || e.target.id === 'pEmoji') syncEmoji(e.target); });
   window.addEventListener('hashchange', refresh);
-  window.addEventListener('online', () => { if(state.status !== 'ready') connect(); });
+  window.addEventListener('online', () => { if(state.status !== 'ready' && state.status !== 'blocked' && state.status !== 'denied') connect(); });
 
   /* iPhone: never zoom in when a field is tapped (people can still pinch to zoom) */
   if(isIOS){ const vp = document.querySelector('meta[name=viewport]'); if(vp) vp.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1'); }
+  if(location.protocol !== 'file:' && loadCache()) state.status = 'cached';
   refresh();
   connect();
   if(pushSupported()){ navigator.serviceWorker.register('sw.js').then(pushCheck).catch(() => {}); }
