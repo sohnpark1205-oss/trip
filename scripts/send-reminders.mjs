@@ -138,23 +138,31 @@ export async function push(sub, payload, privateKey) {
 }
 
 export async function main(nowMs = Date.now(), privateKey = process.env.VAPID_PRIVATE_KEY) {
-  if (!privateKey) { console.log('VAPID_PRIVATE_KEY secret is missing. Add it under Settings → Secrets and variables → Actions.'); process.exitCode = 1; return; }
+  /* every run leaves a heartbeat so the page can show whether the reminder job is running */
+  const lastBeat = await db('GET', '/push/beat').catch(() => null);
+  const runs = (lastBeat && Array.isArray(lastBeat.runs) ? lastBeat.runs : []).filter(Number).concat(nowMs).slice(-8);
+  if (!privateKey) {
+    await db('PUT', '/push/beat', { at: nowMs, err: 'nokey', runs }).catch(() => {});
+    console.log('VAPID_PRIVATE_KEY secret is missing. Add it under Settings → Secrets and variables → Actions.'); process.exitCode = 1; return;
+  }
   const [events, people, subs, rems, sent, tests] = await Promise.all([
     db('GET', '/plan/events'), db('GET', '/plan/people'), db('GET', '/push/subs'), db('GET', '/push/rem'), db('GET', '/push/sent'), db('GET', '/push/tests')
   ]);
   const devices = Object.entries(subs || {}).filter(([, s]) => s && s.endpoint && s.keys && s.keys.p256dh && s.keys.auth);
   const gone = new Set(), log = { due: 0, sent: 0, failed: 0, tests: 0 };
+  const mark = {};
   const deliver = async (id, s, payload) => {
+    let status = 0;
     try {
-      const status = await push(s, payload, privateKey);
+      status = await push(s, payload, privateKey);
+      mark['last/' + id] = { at: nowMs, title: payload.title, body: payload.body, status };
       if (status === 404 || status === 410) gone.add(id);
       else if (status >= 200 && status < 300) { log.sent++; return; }
       else console.log('push to ' + (s.name || id) + ' answered ' + status);
-    } catch (e) { console.log('push to ' + (s.name || id) + ' failed: ' + e.message); }
+    } catch (e) { mark['last/' + id] = { at: nowMs, title: payload.title, body: payload.body, status: 'error' }; console.log('push to ' + (s.name || id) + ' failed: ' + e.message); }
     log.failed++;
   };
 
-  const mark = {};
   const ok = Object.fromEntries(devices);
   for (const r of dueReminders(events, rems, ok, nowMs)) {
     if (sent && sent[r.key]) continue;
@@ -170,8 +178,12 @@ export async function main(nowMs = Date.now(), privateKey = process.env.VAPID_PR
     mark['tests/' + id] = null;
   }
   for (const [key, at] of Object.entries(sent || {})) if (!(nowMs - Number(at) < KEEP_SENT_MS)) mark['sent/' + key] = null;
-  for (const id of gone) { mark['subs/' + id] = null; mark['rem/' + id] = null; }
-  if (Object.keys(mark).length) await db('PATCH', '/push', mark);
+  for (const id of gone) {
+    for (const k of Object.keys(mark)) if (k.startsWith('rem/' + id + '/')) delete mark[k];   /* one update may not touch a path and its parent */
+    mark['subs/' + id] = null; mark['rem/' + id] = null; mark['last/' + id] = null;
+  }
+  mark['beat'] = { at: nowMs, err: '', runs, due: log.due, sent: log.sent, failed: log.failed };
+  await db('PATCH', '/push', mark);
   console.log(`devices ${devices.length} · reminders due ${log.due} · tests ${log.tests} · delivered ${log.sent} · failed ${log.failed} · removed ${gone.size}`);
 }
 
