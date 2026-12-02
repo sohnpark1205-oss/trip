@@ -60,6 +60,7 @@ h1,h2,h3,p{margin:0}
 .topacts{display:flex;align-items:center;gap:6px}
 .icon-btn{border:0;background:rgba(25,31,40,.06);width:36px;height:34px;border-radius:12px;display:grid;place-items:center;padding:0;color:var(--ink)}
 .icon-btn:hover{background:rgba(25,31,40,.1)}
+.icon-btn[aria-current]{background:var(--accent-soft);color:var(--accent)}
 .icon-btn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .qbox{width:100%;height:48px;border:0;border-radius:16px;background:var(--surface);padding:0 16px;font-size:16px}
 .qgrp{display:flex;flex-direction:column;gap:2px}
@@ -197,6 +198,10 @@ button.mrow:hover{background:var(--soft)}
 .todos{list-style:none;margin:0;padding:0}
 .todos li{display:flex;align-items:flex-start;gap:10px;padding:11px 2px;border-top:1px solid var(--line)}
 .todos li:first-child{border-top:0}
+.todos li{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.todos.sorting li{transition:transform .15s ease}
+.todos li.dragging{transition:none;position:relative;z-index:5;background:var(--surface);box-shadow:0 10px 26px rgba(25,31,40,.18);border-radius:14px;border-top-color:transparent}
+.todos.sorting{touch-action:none}
 .todos label{display:flex;gap:10px;flex:1;min-width:0;align-items:flex-start}
 .todos .tx{display:flex;flex-direction:column;min-width:0}
 .todos .tx span:first-child{font-weight:600;overflow-wrap:anywhere}
@@ -493,13 +498,26 @@ dialog h2{font-size:22px;font-weight:800;letter-spacing:-.03em}
 .accard dd{margin:0;font-weight:600;overflow-wrap:anywhere}
 .accard a{color:var(--accent);font-weight:700;text-decoration:none}
 .acsess{display:flex;flex-direction:column;gap:6px}
-.acsess .sr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:6px;align-items:center;padding:8px;border-radius:14px;background:var(--soft)}
-.acsess .sr select{grid-column:1/3}
-.acsess .sr .x{grid-column:3;grid-row:1}
-.acsess .sr input{grid-row:2;background:var(--surface);padding-left:10px;padding-right:6px}
-.acsess .sr input::-webkit-calendar-picker-indicator{margin-left:0;padding:0}
-.acsess .sr input+input{grid-column:2}
-.acsess .sr select{background-color:var(--surface)}
+.acsess .sr{display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:14px;background:var(--soft)}
+.dchips{display:flex;flex-wrap:wrap;gap:5px}
+.dchip{min-width:34px;height:34px;border:0;border-radius:10px;background:var(--surface);color:var(--ink);font-weight:700;font-size:14px;padding:0 7px}
+.dchip[aria-pressed="true"]{background:var(--accent);color:#fff}
+.dchip.wk{background:transparent;box-shadow:inset 0 0 0 1px var(--line);color:var(--muted);font-size:13px}
+.acsess .tr{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto;gap:5px;align-items:center}
+.acsess .tr span{color:var(--muted);font-weight:700}
+.acsess .tr input{background:var(--surface);padding-left:8px;padding-right:4px}
+.acsess .tr input::-webkit-calendar-picker-indicator{margin-left:0;padding:0}
+.acplan{grid-column:1/-1;display:flex;flex-direction:column;gap:8px;margin-top:10px;padding-top:12px;border-top:1px solid var(--line)}
+.aph{display:flex;align-items:baseline;gap:8px}
+.aph b{font-size:14px;font-weight:800}
+.aph span{font-size:12px;color:var(--muted)}
+.apgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.wkphoto.ap{height:170px;min-height:0;background:var(--soft);border-radius:14px}
+.wkphoto.ap img{height:100%;object-fit:cover;object-position:top}
+.acplan .mini{align-self:flex-start}
+#acPlanMonths{flex-direction:column}
+#acPlanMonths .btn{justify-content:space-between;width:100%}
+#acPlanMonths small{font-size:13px;font-weight:600;opacity:.75}
 .acemo{display:flex;flex-wrap:wrap;gap:6px}
 .acemo button{width:40px;height:40px;border:0;border-radius:12px;background:var(--soft);font-size:20px;padding:0;display:grid;place-items:center}
 .acemo button[aria-pressed="true"]{background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--accent)}
@@ -510,6 +528,53 @@ dialog h2{font-size:22px;font-weight:800;letter-spacing:-.03em}
 .wkphoto.ready{min-height:0}
 .wkphoto span{position:absolute;right:10px;bottom:10px;background:rgba(25,31,40,.72);color:#fff;font-size:12px;font-weight:700;border-radius:10px;padding:4px 9px}
 .wkphoto:not(.ready) span{display:none}
+.sboard{display:flex;flex-direction:column;gap:10px}
+.sbh{display:flex;align-items:baseline;justify-content:space-between}
+.sbh h2{font-size:17px;font-weight:800;letter-spacing:-.02em}
+.sbn{font-size:14px;color:var(--muted);font-weight:700}
+.sbn b{font-size:22px;color:var(--accent)}
+.slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.slot{aspect-ratio:1;border-radius:50%;border:2px dashed var(--line);display:grid;place-items:center;background:var(--soft)}
+.slot.on{border:0;background:#FFF6D6;box-shadow:inset 0 0 0 2px #F7D774}
+.stk{font-size:26px;line-height:1;position:relative;display:inline-block}
+.stk.sm{font-size:20px;flex:none}
+.stk.big{font-size:84px}
+.stk.queen i{position:absolute;top:-.42em;left:50%;transform:translateX(-50%);font-size:.55em;font-style:normal}
+.stk.shiny{filter:drop-shadow(0 0 5px rgba(255,190,0,.95))}
+.stk.q{width:36px;height:36px;border-radius:50%;background:var(--line);color:var(--muted);font-size:18px;display:grid;place-items:center;font-weight:800}
+.pop{animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:scale(.2) rotate(-20deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+.sgoal{font-size:14px;color:var(--muted)}
+.sgoal b{color:var(--ink)}
+.btn.claim{font-size:17px;padding:14px;background:linear-gradient(135deg,#FF8A3D,#F04452)}
+.sboard .mini{align-self:flex-start}
+.hwday{margin-top:10px}
+.hwdh{display:flex;align-items:center;gap:8px;padding:4px 0}
+.hwdh b{font-size:15px}
+.hwcnt{margin-left:auto;font-size:13px;font-weight:700;color:var(--muted)}
+.badge.soft{background:var(--soft);color:var(--muted)}
+.badge.late{background:#FFF0F1;color:var(--sun)}
+.hwlist{list-style:none;margin:0;padding:0}
+.hwlist li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.hwchk{flex:none;width:32px;height:32px;border-radius:10px;border:2px solid var(--line);background:var(--surface);padding:0;display:grid;place-items:center}
+.hwchk[aria-pressed="true"]{background:var(--accent);border-color:var(--accent)}
+.hwchk[aria-pressed="true"]::after{content:'';width:12px;height:7px;border:3px solid #fff;border-top:0;border-right:0;transform:translateY(-2px) rotate(-45deg)}
+.hwt{flex:1;min-width:0;font-size:16px;font-weight:600;overflow-wrap:anywhere}
+.hwlist li.done .hwt{color:var(--muted);text-decoration:line-through}
+.hwform{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.hwdates{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.hwdates .dchip,#rwGoals .dchip{background:var(--soft)}
+.hwdates .dchip[aria-pressed="true"],#rwGoals .dchip[aria-pressed="true"]{background:var(--accent);color:#fff}
+.hwdates input[type="date"]{flex:1;min-width:9.5em}
+.hwform .btn,.hwp>.btn{align-self:flex-start}
+.dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
+.dx{background:var(--soft);border-radius:14px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.dx b{font-size:12px;font-weight:700;word-break:keep-all}
+.dx small{font-size:11px;color:var(--muted)}
+.dx.got{background:#FFF9E6}
+.stkdlg .dbody{align-items:center;text-align:center}
+.stkbig{padding:20px 0 4px}
+.stkprog{font-weight:700;color:var(--accent)}
 .ntlist{display:flex;flex-direction:column;gap:8px}
 .ntitem{width:100%;border:0;background:var(--surface);border-radius:18px;padding:14px;display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left}
 .ntitem .t{font-weight:800;font-size:15px;overflow-wrap:anywhere}
@@ -543,7 +608,7 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
   <header class="top">
     <p class="brand">우리 가족 달력</p>
     <div class="topacts">
-      <button class="icon-btn" data-act="go" data-to="family" aria-label="가족과 알림 설정"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.8" r="3.2"/><path d="M3.3 19.5c.6-3.1 2.9-4.9 5.7-4.9s5.1 1.8 5.7 4.9"/><circle cx="16.8" cy="9.6" r="2.5"/><path d="M15.9 14.4c2.5-.1 4.3 1.4 4.9 4.1"/></svg></button>
+      <button class="icon-btn" id="nav-set" data-act="go" data-to="family" aria-label="설정 (알림, 가족, 함께 쓰기)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
       <button class="icon-btn" data-act="go" data-to="search" aria-label="검색"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
       <button class="link-btn" data-act="share-page">링크 보내기</button>
     </div>
@@ -569,6 +634,7 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
       <button class="btn" type="submit">추가</button>
     </form>
     <div class="card"><ul id="todoList" class="todos"></ul></div>
+    <p class="hint" id="todoHint" hidden>할 일을 꾹 누른 채로 위아래로 움직이면 순서를 바꿀 수 있어요.</p>
     <button class="btn plain sm" id="clearDone" data-act="clear-done" style="align-self:flex-start" hidden>완료한 일 지우기</button>
   </section>
 
@@ -579,6 +645,7 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
     <div id="kidTabs" class="strip ttabs" role="tablist" aria-label="아이 메뉴"></div>
     <section id="kid-school" class="view"></section>
     <section id="kid-academy" class="view" hidden></section>
+    <section id="kid-homework" class="view" hidden></section>
     <section id="kid-notes" class="view" hidden></section>
     <input type="file" id="ntFile" accept="image/*" multiple hidden>
   </section>
@@ -592,10 +659,13 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
 
   <!-- family -->
   <section id="view-family" class="view" hidden>
-    <div class="vh"><h1>가족</h1><span id="famCount" class="cnt"></span></div>
-    <div class="card"><ul id="famView" class="fmem"></ul></div>
-    <button class="btn" id="famAdd" data-act="new-person" style="align-self:flex-start">구성원 추가</button>
+    <div class="vh"><h1>설정</h1></div>
     <section class="panel" id="pushPanel"></section>
+    <section class="panel">
+      <h2>가족 <span id="famCount"></span></h2>
+      <ul id="famView" class="fmem"></ul>
+      <button class="btn plain sm" id="famAdd" data-act="new-person" style="align-self:flex-start">구성원 추가</button>
+    </section>
     <section class="panel">
       <h2>가족과 함께 쓰기</h2>
       <p class="hint">이 페이지 링크를 받은 사람은 같은 달력을 함께 보고 고칠 수 있어요. 가족에게만 보내 주세요.</p>
@@ -1008,8 +1078,9 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
       <div id="acColors" class="swatches" role="radiogroup" aria-label="색"></div>
     </div>
     <div class="f">요일과 시간
+      <span class="hint" style="font-weight:500">같은 시간에 가는 요일은 한 줄에서 모두 눌러 주세요.</span>
       <div id="acSessions" class="acsess"></div>
-      <button type="button" class="add" data-act="ac-add-session" style="align-self:flex-start">+ 요일 추가</button>
+      <button type="button" class="add" data-act="ac-add-session" style="align-self:flex-start">+ 다른 시간 추가</button>
     </div>
     <label class="f">셔틀·픽업
       <input type="text" id="acShuttle" maxlength="60" placeholder="예: 학교 정문 14:40 탑승">
@@ -1035,6 +1106,49 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
     </label>
     <div class="dlg-acts">
       <button type="button" class="btn danger sm" id="acDelete" hidden>삭제</button>
+      <button type="button" class="btn plain" data-act="close-dlg">취소</button>
+      <button type="submit" class="btn">저장</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- academy: which month the plan is for -->
+<dialog id="acPlanDlg" aria-labelledby="acPlanTitle">
+  <div class="dbody">
+    <h2 id="acPlanTitle">계획표는 몇 월 거예요?</h2>
+    <p class="hint">고른 다음 사진을 선택하세요. 여러 장도 한 번에 올릴 수 있어요.</p>
+    <div id="acPlanMonths" class="actrow"></div>
+    <div class="dlg-acts">
+      <button type="button" class="btn plain" data-act="close-dlg">취소</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- homework: sticker reveal -->
+<dialog id="stkDlg" class="stkdlg" aria-labelledby="stkTitle">
+  <div class="dbody">
+    <div id="stkBig" class="stkbig"></div>
+    <h2 id="stkTitle"></h2>
+    <p id="stkSub" class="hint"></p>
+    <p id="stkProg" class="stkprog"></p>
+    <div class="dlg-acts">
+      <button type="button" class="btn" data-act="close-dlg">좋아요!</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- homework: reward -->
+<dialog id="rwDlg" aria-labelledby="rwTitle">
+  <form id="rwForm" autocomplete="off">
+    <h2 id="rwTitle">보상 정하기</h2>
+    <div class="f">스티커 몇 개 모으면 받을까요?
+      <div id="rwGoals" class="dchips"></div>
+    </div>
+    <label class="f">보상
+      <input type="text" id="rwText" maxlength="40" placeholder="예: 주말에 아이스크림, 갖고 싶던 책">
+    </label>
+    <p class="hint">스티커판이 다 차면 "보상 받기" 버튼이 나와요. 도감에 모은 스티커는 그대로 남아요.</p>
+    <div class="dlg-acts">
       <button type="button" class="btn plain" data-act="close-dlg">취소</button>
       <button type="submit" class="btn">저장</button>
     </div>
@@ -1230,7 +1344,7 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
     status:'loading', view:'cal', tripId:null, tripTab:'sum', bookings:[], spends:[], placeCat:'', noteFor:null,
     y:t0.getFullYear(), m:t0.getMonth(), sel:iso(t0), filter:null,
     trips:[], people:[], events:[], todos:[], items:[], checks:[], places:[],
-    kidTab:'school', week:null, daySel:null, kidEdit:false, weeks:{}, academies:[], notices:[]
+    kidTab:'school', week:null, daySel:null, kidEdit:false, weeks:{}, academies:[], notices:[], homework:[], stickers:{}, hwDate:null
   };
   let tree = {};
   let es = null, loadTimer = null, retryTimer = null, lastView = null;
@@ -1247,6 +1361,13 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
   function curTrip(){ return find(state.trips, state.tripId); }
   function editable(){ return state.status === 'ready' || state.status === 'reconnecting' || state.status === 'cached'; }
   function byCreated(a, b){ return (a.createdAt || 0) - (b.createdAt || 0); }
+  /* to-dos that were moved by hand keep that order; new ones go to the end */
+  function byOrder(a, b){
+    const ao = typeof a.order === 'number', bo = typeof b.order === 'number';
+    if(ao && bo) return a.order - b.order || byCreated(a, b);
+    if(ao !== bo) return ao ? -1 : 1;
+    return byCreated(a, b);
+  }
   function ordOf(x){ const o = x.it ? x.it.ord : x.ord; return typeof o === 'number' ? o : (x.createdAt || 0); }
   function sortItems(a, b){ return String(a.time || '99').localeCompare(String(b.time || '99')) || ordOf(a) - ordOf(b) || byCreated(a, b); }
   function sortEvents(a, b){ return String(a.time || '').localeCompare(String(b.time || '')) || byCreated(a, b); }
@@ -1387,10 +1508,12 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
     state.trips = list(tree.trips).sort((a, b) => String(a.start || '9').localeCompare(String(b.start || '9')) || byCreated(a, b));
     state.people = list(tree.people).sort(byCreated);
     state.events = list(tree.events);
-    state.todos = list(tree.todos).sort(byCreated);
+    state.todos = list(tree.todos).sort(byOrder);
     state.weeks = (tree.school && tree.school.weeks && typeof tree.school.weeks === 'object') ? tree.school.weeks : {};
     state.academies = list(tree.academies);
     state.notices = list(tree.notices);
+    state.homework = list(tree.homework);
+    state.stickers = tree.stickers && typeof tree.stickers === 'object' ? tree.stickers : {};
     if(state.filter && !person(state.filter)) state.filter = null;
     route();
     const id = state.tripId;
@@ -1478,6 +1601,7 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
     ['cal','todo','trips','trip','family','search','kid'].forEach(v => { $('#view-' + v).hidden = state.view !== v; });
     const navOn = state.view === 'trip' ? 'trips' : state.view;
     ['cal','todo','trips','kid'].forEach(v => { const b = $('#nav-' + v); if(v === navOn) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    { const g = $('#nav-set'); if(g){ if(state.view === 'family') g.setAttribute('aria-current', 'page'); else g.removeAttribute('aria-current'); } }
     if(state.view === 'cal') renderCal();
     else if(state.view === 'todo') renderTodo();
     else if(state.view === 'trips') renderTrips();
@@ -1605,16 +1729,76 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
     sel.value = person(val) ? val : '';
   }
   function renderTodo(){
+    if(drag) return;   /* never rebuild the list under a finger that is moving an item */
     const ed = editable(), open = state.todos.filter(t => !t.done), done = state.todos.filter(t => t.done);
     $('#todoCount').textContent = state.todos.length ? '남은 일 ' + open.length + '개' : '';
     const sel = $('#tdWho'), keep = sel.value; whoOptions(sel, keep);
     $('#todoForm').hidden = !ed;
     $('#todoList').innerHTML = state.todos.length ? open.concat(done).map(t =>
-      '<li class="' + (t.done ? 'done' : '') + '"><label><input type="checkbox" data-act="toggle-todo" data-id="' + esc(t.id) + '"' + (t.done ? ' checked' : '') + (ed ? '' : ' disabled') + '>' +
+      '<li class="' + (t.done ? 'done' : '') + '" data-id="' + esc(t.id) + '"><label><input type="checkbox" data-act="toggle-todo" data-id="' + esc(t.id) + '"' + (t.done ? ' checked' : '') + (ed ? '' : ' disabled') + '>' +
       '<span class="tx"><span>' + esc(t.text) + '</span>' + (person(t.who) ? '<span class="who ' + colorCls(t.who) + '">' + (person(t.who).emoji ? '<span>' + esc(person(t.who).emoji) + '</span>' : '<i></i>') + esc(whoName(t.who)) + '</span>' : '') + '</span></label>' +
       (ed ? '<button class="x" data-act="del-todo" data-id="' + esc(t.id) + '" aria-label="' + esc(t.text) + ' 지우기">×</button>' : '') + '</li>').join('')
       : '<li><span class="hint">' + (state.status === 'loading' ? '불러오는 중이에요.' : '장보기, 준비할 일처럼 날짜 없는 할 일을 가족과 함께 적어 두세요.') + '</span></li>';
     $('#clearDone').hidden = !ed || !done.length;
+    $('#todoHint').hidden = !ed || open.length < 2;
+  }
+
+  /* ---------- to-do: press and hold, then drag to change the order ---------- */
+  let hold = null, drag = null, swallowClick = false;
+  $('#todoList').addEventListener('pointerdown', e => {
+    if(!editable() || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    const li = e.target.closest('li[data-id]');
+    if(!li || li.classList.contains('done') || e.target.closest('.x')) return;
+    if(hold) clearTimeout(hold.t);
+    hold = { li, x: e.clientX, y: e.clientY, pid: e.pointerId, t: setTimeout(startDrag, 420) };
+  });
+  document.addEventListener('pointermove', e => {
+    if(drag && e.pointerId === drag.pid){ moveDrag(e.clientY); return; }
+    if(hold && e.pointerId === hold.pid && (Math.abs(e.clientX - hold.x) > 8 || Math.abs(e.clientY - hold.y) > 8)){ clearTimeout(hold.t); hold = null; }
+  });
+  function endHold(e){
+    if(hold && e.pointerId === hold.pid){ clearTimeout(hold.t); hold = null; }
+    if(drag && e.pointerId === drag.pid) endDrag(e.type === 'pointercancel');
+  }
+  document.addEventListener('pointerup', endHold);
+  document.addEventListener('pointercancel', endHold);
+  document.addEventListener('touchmove', e => { if(drag) e.preventDefault(); }, { passive: false });
+  document.addEventListener('contextmenu', e => { if(drag || hold) e.preventDefault(); });
+  /* letting go after a drag must not tick the box */
+  document.addEventListener('click', e => { if(swallowClick){ e.preventDefault(); e.stopPropagation(); swallowClick = false; } }, true);
+  document.addEventListener('pointerdown', () => { swallowClick = false; }, true);
+  function startDrag(){
+    const h = hold; hold = null;
+    if(!h || !h.li.isConnected) return;
+    const rows = [...$('#todoList').querySelectorAll('li[data-id]:not(.done)')], from = rows.indexOf(h.li);
+    if(from < 0 || rows.length < 2) return;
+    drag = { pid: h.pid, li: h.li, rows, rects: rows.map(r => r.getBoundingClientRect()), from, to: from, y0: h.y };
+    $('#todoList').classList.add('sorting'); h.li.classList.add('dragging');
+    try { if(navigator.vibrate) navigator.vibrate(12); } catch(e){}
+  }
+  function moveDrag(y){
+    const d = drag, dy = y - d.y0, r = d.rects[d.from], center = r.top + r.height / 2 + dy;
+    d.li.style.transform = 'translateY(' + dy + 'px) scale(1.02)';
+    let to = d.from;
+    for(let i = d.from - 1; i >= 0 && center < d.rects[i].top + d.rects[i].height / 2; i--) to = i;
+    for(let i = d.from + 1; i < d.rects.length && center > d.rects[i].top + d.rects[i].height / 2; i++) to = i;
+    d.to = to;
+    d.rows.forEach((row, i) => {
+      if(row === d.li) return;
+      const s = d.from < to && i > d.from && i <= to ? -r.height : to < d.from && i >= to && i < d.from ? r.height : 0;
+      row.style.transform = s ? 'translateY(' + s + 'px)' : '';
+    });
+  }
+  function endDrag(cancelled){
+    const d = drag; drag = null; if(!d) return;
+    swallowClick = true; setTimeout(() => { swallowClick = false; }, 450);
+    d.rows.forEach(r => { r.style.transform = ''; });
+    d.li.classList.remove('dragging'); $('#todoList').classList.remove('sorting');
+    if(cancelled || d.to === d.from){ refresh(); return; }
+    const ids = d.rows.map(r => r.dataset.id), moved = ids.splice(d.from, 1)[0];
+    ids.splice(d.to, 0, moved);
+    const upd = {}; ids.forEach((id, i) => { upd['todos/' + id + '/order'] = i; });
+    putMany(upd);
   }
 
   /* trips */
@@ -2073,7 +2257,7 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
     const box = $('#pushPanel'); if(!box) return;
     let body = '';
     if(location.protocol !== 'https:') body = '<p class="hint">깃허브 주소로 열었을 때 이 기기에서 알림을 켤 수 있어요.</p>';
-    else if(isIOS && !standalone()) body = '<p class="hint">아이폰은 홈 화면에 추가한 앱에서만 알림을 받을 수 있어요.</p><ol class="steps"><li>사파리 아래쪽 공유 버튼을 누르고 <b>홈 화면에 추가</b>를 고르세요.</li><li>홈 화면에 생긴 <b>가족 달력</b> 아이콘으로 여세요.</li><li>가족 화면에서 이 칸의 <b>알림 받기</b>를 누르세요.</li></ol>';
+    else if(isIOS && !standalone()) body = '<p class="hint">아이폰은 홈 화면에 추가한 앱에서만 알림을 받을 수 있어요.</p><ol class="steps"><li>사파리 아래쪽 공유 버튼을 누르고 <b>홈 화면에 추가</b>를 고르세요.</li><li>홈 화면에 생긴 <b>가족 달력</b> 아이콘으로 여세요.</li><li>오른쪽 위 톱니바퀴(설정)에서 이 칸의 <b>알림 받기</b>를 누르세요.</li></ol>';
     else if(!pushSupported()) body = '<p class="hint">이 브라우저에서는 알림을 받을 수 없어요. 크롬이나 사파리(홈 화면 앱)로 열어 주세요.</p>';
     else if(Notification.permission === 'denied') body = '<p class="hint">이 기기에서 알림이 차단돼 있어요. 폰 설정에서 이 앱(또는 브라우저)의 알림을 허용한 뒤 다시 열어 주세요.</p>';
     else {
@@ -2535,7 +2719,7 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
   const FILES = DB_URL.replace(/\/+$/, '') + '/files';   /* photos live outside the plan so they don't stream to every page */
   const SDAYS = ['월', '화', '수', '목', '금'];
   const DEFAULT_TIMES = ['09:00-09:40', '09:50-10:30', '10:40-11:20', '12:10-12:50', '12:50-13:30'];
-  const KTABS = [['school', '학교'], ['academy', '학원'], ['notes', '알림장']];
+  const KTABS = [['school', '학교'], ['academy', '학원'], ['homework', '숙제'], ['notes', '알림장']];
   const AC_EMOJIS = ['📚', '🗣️', '✏️', '🧮', '🎹', '🎻', '🎨', '🥋', '🤼', '⚽', '🏊', '🧩', '💻', '🏀'];
   const ADAYS = [[1, '월'], [2, '화'], [3, '수'], [4, '목'], [5, '금'], [6, '토'], [0, '일']];
 
@@ -2620,6 +2804,7 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
     renderKidToday();
     if(state.kidTab === 'school') renderSchool();
     else if(state.kidTab === 'academy') renderAcademy();
+    else if(state.kidTab === 'homework') renderHomework();
     else renderNotices();
   }
   function sessionsOn(d){
@@ -2647,6 +2832,8 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
     const soon = [];
     Object.keys(state.weeks).forEach(k => (state.weeks[k].notes ? Object.values(state.weeks[k].notes) : []).forEach(n => { if(n && n.d >= now && dayDiff(now, n.d) <= 3) soon.push(n); }));
     soon.sort((a, b) => a.d.localeCompare(b.d)).slice(0, 4).forEach(n => lines.push([n.d === now ? '오늘' : n.d === plusDays(now, 1) ? '내일' : WD[parseD(n.d).getDay()] + '요일', n.t]));
+    { const left = state.homework.filter(h => !h.done && h.date === now).length, [ws, wu] = weekendOf(nextSat()), wl = state.homework.filter(h => !h.done && (h.date === ws || h.date === wu) && h.date !== now).length;
+      if(left) lines.push(['숙제', '오늘 ' + left + '개 남았어요']); else if(wl) lines.push(['숙제', '주말 숙제 ' + wl + '개가 기다려요']); }
     paydayOn(now).forEach(a => lines.push(['결제', a.name + ' 학원비' + (Number(a.fee) ? ' ' + won(a.fee) : '')]));
     $('#kidToday').innerHTML = '<div class="ktoday"><h2>오늘 ' + fmtK(now) + '</h2>' +
       (lines.length ? lines.map(l => '<p class="kline"><b>' + esc(l[0]) + '</b><span>' + esc(l[1]) + '</span></p>').join('') : '<p class="hint">오늘은 정리된 학교·학원 일정이 없어요.</p>') + '</div>';
@@ -2738,11 +2925,25 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
   }
 
   function sessList(a){ return (Array.isArray(a.sessions) ? a.sessions : Object.values(a.sessions || {})).filter(s => s && s.s); }
+  function sessGroups(a){
+    const g = {};
+    sessList(a).forEach(s => { const k = hm(s.s) + '|' + hm(s.e); (g[k] = g[k] || { days: [], s: hm(s.s), e: hm(s.e) }); if(g[k].days.indexOf(Number(s.d)) < 0) g[k].days.push(Number(s.d)); });
+    const first = x => Math.min(...x.days.map(d => (d + 6) % 7));
+    return Object.values(g).sort((x, y) => first(x) - first(y) || x.s.localeCompare(y.s));
+  }
+  /* 월·화·수·목·금 → 월~금 */
+  function dayRuns(days){
+    const idx = days.map(d => (Number(d) + 6) % 7).sort((x, y) => x - y), out = [];
+    for(let i = 0; i < idx.length;){
+      let j = i; while(j + 1 < idx.length && idx[j + 1] === idx[j] + 1) j++;
+      const nm = k => ADAYS[k][1];
+      if(j - i >= 2) out.push(nm(idx[i]) + '~' + nm(idx[j])); else for(let k = i; k <= j; k++) out.push(nm(idx[k]));
+      i = j + 1;
+    }
+    return out.join('·');
+  }
   function sessText(a){
-    const ss = sessList(a).slice().sort((x, y) => ((+x.d + 6) % 7) - ((+y.d + 6) % 7));
-    const groups = {};
-    ss.forEach(s => { const k = hm(s.s) + '~' + hm(s.e); (groups[k] = groups[k] || []).push(ADAYS.find(x => x[0] === +s.d)[1]); });
-    return Object.keys(groups).map(k => groups[k].join('·') + ' ' + k.split('~').map(t => t ? fmtTime(t).replace(/^오[전후] /, '') : '').join('~')).join(', ');
+    return sessGroups(a).map(g => { const st = fmtTime(g.s), en = fmtTime(g.e); return dayRuns(g.days) + ' ' + st + (en ? '~' + (en.slice(0, 2) === st.slice(0, 2) ? en.slice(3) : en) : ''); }).join(', ');
   }
   function renderAcademy(){
     const ed = editable(), acs = state.academies.slice().sort(byCreated), now = today().getDay();
@@ -2770,10 +2971,26 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
         ['학원비', [Number(a.fee) ? won(a.fee) : '', Number(a.pay) ? '매달 ' + a.pay + '일' : ''].filter(Boolean).join(' · ')], ['메모', a.memo]].filter(r => r[1]);
       return '<div class="accard c-' + (COLORS.indexOf(a.color) >= 0 ? a.color : 'blue') + '"><span class="tile">' + (a.emoji ? esc(a.emoji) : '<i></i>') + '</span><span class="t">' + esc(a.name) + '</span>' +
         (ed ? '<button class="mini" data-act="ac-edit" data-id="' + esc(a.id) + '">고치기</button>' : '<span></span>') +
-        '<dl>' + rows.map(r => '<dt>' + r[0] + '</dt><dd>' + (r[0] === '연락처' ? r[1] : esc(r[1]).replace(/\n/g, '<br>')) + '</dd>').join('') + '</dl></div>';
+        '<dl>' + rows.map(r => '<dt>' + r[0] + '</dt><dd>' + (r[0] === '연락처' ? r[1] : esc(r[1]).replace(/\n/g, '<br>')) + '</dd>').join('') + '</dl>' + planHtml(a, ed) + '</div>';
     }).join('') : '<div class="empty"><h2>학원을 추가해 보세요</h2><p>요일과 시간을 넣으면 요일별 시간표가 만들어지고, 달력의 그날 일정에도 함께 보여요.</p></div>') + '</div>';
     if(ed) html += '<button class="btn" data-act="ac-new" style="align-self:flex-start">학원 추가</button>';
-    $('#kid-academy').innerHTML = html;
+    $('#kid-academy').innerHTML = html; fillPhotos($('#kid-academy'));
+  }
+  function ym(d){ const x = d || today(); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0'); }
+  function ymLabel(m){ const p = String(m || '').split('-'); return p.length === 2 ? Number(p[1]) + '월' : ''; }
+  /* monthly plan: this month and anything ahead; if none, the latest one */
+  function planHtml(a, ed){
+    const all = state.notices.filter(n => n.kind === 'acplan' && n.ac === a.id && n.fid && n.month);
+    const cur = ym(), months = [...new Set(all.map(n => n.month))].sort();
+    let show = months.filter(m => m >= cur); if(!show.length && months.length) show = [months[months.length - 1]];
+    let html = '';
+    show.forEach(m => {
+      const pages = all.filter(n => n.month === m).sort((x, y) => (x.createdAt || 0) - (y.createdAt || 0));
+      html += '<div class="aph"><b>' + ymLabel(m) + ' 계획표</b>' + (m < cur ? '<span>지난 계획표</span>' : '') + '</div><div class="apgrid">' +
+        pages.map((n, i) => '<button class="wkphoto ap" data-act="nt-open" data-id="' + esc(n.id) + '" aria-label="' + esc(a.name + ' ' + ymLabel(m) + ' 계획표 ' + (i + 1) + '쪽 크게 보기') + '"><img data-fid="' + esc(n.fid) + '" alt=""></button>').join('') + '</div>';
+    });
+    if(!html && !ed) return '';
+    return '<div class="acplan">' + html + (ed ? '<button class="mini" data-act="ac-plan" data-id="' + esc(a.id) + '">' + (html ? '계획표 더 올리기' : '월간 계획표 올리기') + '</button>' : '') + '</div>';
   }
 
   function renderNotices(){
@@ -2841,9 +3058,12 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
 
   /* ---------- academies ---------- */
   let editingAc = null;
-  function sessRow(s){
-    return '<div class="sr"><select aria-label="요일">' + ADAYS.map(x => '<option value="' + x[0] + '"' + (s && +s.d === x[0] ? ' selected' : '') + '>' + x[1] + '요일</option>').join('') + '</select>' +
-      '<input type="time" aria-label="시작" value="' + esc(s ? hm(s.s) : '') + '"><input type="time" aria-label="끝" value="' + esc(s ? hm(s.e) : '') + '"><button type="button" class="x" data-act="ac-del-session" aria-label="이 요일 빼기">×</button></div>';
+  function sessRow(g){
+    const on = (g && g.days) || [];
+    return '<div class="sr"><div class="dchips" role="group" aria-label="요일 (여러 개 고를 수 있어요)">' +
+      ADAYS.map(x => '<button type="button" class="dchip" data-act="ac-day" data-id="' + x[0] + '" aria-pressed="' + (on.indexOf(x[0]) >= 0) + '">' + x[1] + '</button>').join('') +
+      '<button type="button" class="dchip wk" data-act="ac-weekdays">월~금</button></div>' +
+      '<div class="tr"><input type="time" aria-label="시작 시간" value="' + esc(g ? g.s || '' : '') + '"><span>~</span><input type="time" aria-label="끝나는 시간" value="' + esc(g ? g.e || '' : '') + '"><button type="button" class="x" data-act="ac-del-session" aria-label="이 시간 빼기">×</button></div></div>';
   }
   function openAcDlg(a){
     editingAc = a || null;
@@ -2854,8 +3074,8 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
     $('#acEmojis').dataset.v = emo;
     const used = state.academies.map(x => x.color), pick = a && COLORS.indexOf(a.color) >= 0 ? a.color : (COLORS.find(c => used.indexOf(c) < 0) || COLORS[0]);
     $('#acColors').innerHTML = COLORS.map(c => '<label class="sw c-' + c + '"><input type="radio" name="accolor" value="' + c + '"' + (c === pick ? ' checked' : '') + ' aria-label="' + COLOR_NAMES[c] + '"><span></span></label>').join('');
-    const ss = a ? sessList(a) : [];
-    $('#acSessions').innerHTML = (ss.length ? ss : [{ d: 1, s: '15:00', e: '16:00' }]).map(sessRow).join('');
+    const gs = a ? sessGroups(a) : [];
+    $('#acSessions').innerHTML = (gs.length ? gs : [{ days: [], s: '15:00', e: '16:00' }]).map(sessRow).join('');
     $('#acShuttle').value = a ? a.shuttle || '' : '';
     $('#acTel').value = a ? a.tel || '' : ''; $('#acTeacher').value = a ? a.teacher || '' : '';
     $('#acFee').value = a && Number(a.fee) ? a.fee : '';
@@ -2868,7 +3088,16 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
   $('#acForm').addEventListener('submit', e => {
     e.preventDefault();
     const name = $('#acName').value.trim(); if(!name) return;
-    const sessions = [...$('#acSessions').querySelectorAll('.sr')].map(r => { const f = r.querySelectorAll('select,input'); return { d: Number(f[0].value), s: f[1].value, e: f[2].value }; }).filter(s => s.s);
+    const sessions = []; let need = '';
+    [...$('#acSessions').querySelectorAll('.sr')].forEach(r => {
+      const t = r.querySelectorAll('input[type="time"]'), st = t[0].value, en = t[1].value;
+      const days = [...r.querySelectorAll('.dchip[aria-pressed="true"]')].map(b => Number(b.dataset.id));
+      if(!st && !days.length) return;
+      if(!days.length){ need = '요일을 하나 이상 골라 주세요.'; return; }
+      if(!st){ need = '시작 시간을 넣어 주세요.'; return; }
+      days.forEach(d => { if(!sessions.some(x => x.d === d && x.s === st)) sessions.push({ d, s: st, e: en }); });
+    });
+    if(need){ toast(need); return; }
     const sel = document.querySelector('input[name="accolor"]:checked'), old = editingAc;
     const data = { name, emoji: $('#acEmojis').dataset.v || '', color: sel ? sel.value : 'blue', sessions, shuttle: $('#acShuttle').value.trim(), tel: $('#acTel').value.trim(), teacher: $('#acTeacher').value.trim(),
       fee: Math.max(0, Math.round(Number($('#acFee').value) || 0)), pay: Number($('#acPay').value) || 0, memo: $('#acMemo').value.trim(), createdAt: old && old.createdAt ? old.createdAt : Date.now() };
@@ -2883,7 +3112,7 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
 
   /* ---------- notices ---------- */
   const photoCache = {};
-  let viewing = null, upWeek = null;
+  let viewing = null, upWeek = null, upPlan = null;
   function shrink(file){
     return new Promise((resolve, reject) => {
       const url = URL.createObjectURL(file), img = new Image();
@@ -2905,7 +3134,8 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
   }
   $('#ntFile').addEventListener('change', async e => {
     const files = [...(e.target.files || [])].slice(0, 6); e.target.value = ''; if(!files.length) return;
-    const forWeek = upWeek; upWeek = null;
+    const forWeek = upWeek, plan = upPlan; upWeek = null; upPlan = null;
+    const planAc = plan ? find(state.academies, plan.ac) : null;
     toast('사진을 올리는 중이에요…');
     let done = 0;
     for(const f of files){
@@ -2915,7 +3145,9 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
         if(!res.ok) throw new Error('save');
         photoCache[fid] = r.data;
         const wk = forWeek || (today().getDay() === 0 || today().getDay() === 6 ? mondayOf(plusDays(now, 2)) : mondayOf(now));
-        put('notices/' + newId('n'), forWeek
+        put('notices/' + newId('n'), plan
+          ? { title: (planAc ? planAc.name + ' · ' : '') + ymLabel(plan.month) + ' 계획표' + (files.length > 1 ? ' (' + (done + 1) + ')' : ''), kind: 'acplan', ac: plan.ac, month: plan.month, date: now, week: wk, fid, createdAt: Date.now() + done }
+          : forWeek
           ? { title: '주간학습 · ' + md(forWeek) + ' ~ ' + md(plusDays(forWeek, 4)) + (files.length > 1 ? ' (' + (done + 1) + ')' : ''), kind: 'week', date: now, week: wk, fid, createdAt: Date.now() + done }
           : { title: '알림장 사진 · ' + md(now), date: now, week: wk, fid, createdAt: Date.now() + done });
         done++;
@@ -2949,7 +3181,159 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
     if(n.fid) fetch(FILES + '/' + n.fid + '.json', { method: 'DELETE' }).catch(() => {});
   });
 
+  /* ---------- homework + sticker collection ---------- */
+  /* [key, emoji, name, weight]: lower weight = rarer */
+  const STICKERS = [
+    ['ant', '🐜', '개미', 10], ['ladybug', '🐞', '무당벌레', 10], ['bee', '🐝', '꿀벌', 10], ['butterfly', '🦋', '나비', 10],
+    ['caterpillar', '🐛', '애벌레', 10], ['snail', '🐌', '달팽이', 10], ['cricket', '🦗', '귀뚜라미', 10], ['frog', '🐸', '개구리', 10],
+    ['turtle', '🐢', '거북이', 10], ['chick', '🐤', '병아리', 10], ['rabbit', '🐰', '토끼', 10], ['fish', '🐟', '물고기', 10],
+    ['beetle', '🪲', '딱정벌레', 5], ['spider', '🕷️', '거미', 5], ['lizard', '🦎', '도마뱀', 5], ['crab', '🦀', '게', 5],
+    ['octopus', '🐙', '문어', 5], ['hedgehog', '🦔', '고슴도치', 5], ['owl', '🦉', '부엉이', 5], ['dolphin', '🐬', '돌고래', 5],
+    ['scorpion', '🦂', '전갈', 2], ['trex', '🦖', '티라노사우루스', 2], ['sauropod', '🦕', '브라키오사우루스', 2], ['shark', '🦈', '상어', 2],
+    ['queen', '🐜', '여왕개미', 1]
+  ];
+  const GOLD = ['gold', '🏅', '황금 메달'];
+  const GOALS = [5, 10, 15, 20];
+  function stk(k){ return STICKERS.find(x => x[0] === k) || (k === 'gold' ? GOLD.concat(0) : null); }
+  function rarity(w){ return w === 1 ? '전설' : w <= 2 ? '희귀' : w <= 5 ? '특별' : ''; }
+  function stkHtml(k, cls){
+    const s = stk(k); if(!s) return '';
+    return '<span class="stk' + (k === 'queen' ? ' queen' : '') + (s[3] && s[3] <= 2 ? ' shiny' : '') + (k === 'gold' ? ' gold' : '') + (cls ? ' ' + cls : '') + '" aria-label="' + esc(s[2]) + '">' + s[1] + (k === 'queen' ? '<i aria-hidden="true">👑</i>' : '') + '</span>';
+  }
+  function drawSticker(){
+    const total = STICKERS.reduce((a, s) => a + s[3], 0); let r = Math.random() * total;
+    for(const s of STICKERS){ r -= s[3]; if(r < 0) return s[0]; }
+    return STICKERS[0][0];
+  }
+  function gotList(){
+    const g = (state.stickers && state.stickers.got) || {};
+    return Object.keys(g).map(id => Object.assign({ id }, g[id])).filter(x => x && x.k).sort((a, b) => (a.at || 0) - (b.at || 0));
+  }
+  function nextSat(){ const t = today(), wd = t.getDay(); if(wd === 6 || wd === 0) return iso(t); t.setDate(t.getDate() + (6 - wd)); return iso(t); }
+  function weekendOf(d){ const x = parseD(d), wd = x.getDay(); const sat = new Date(x); sat.setDate(x.getDate() + (wd === 0 ? -1 : 6 - wd)); const sun = new Date(sat); sun.setDate(sat.getDate() + 1); return [iso(sat), iso(sun)]; }
+
+  function renderHomework(){
+    const ed = editable(), now = iso(today()), st = state.stickers || {};
+    const got = gotList(), goal = GOALS.indexOf(Number(st.goal)) >= 0 ? Number(st.goal) : 10, used = Math.max(0, Number(st.used) || 0);
+    const have = Math.max(0, got.length - used), onBoard = got.slice(got.length - have).slice(0, goal);
+    let html = '<section class="card sboard"><div class="sbh"><h2>스티커판</h2><span class="sbn"><b>' + Math.min(have, goal) + '</b> / ' + goal + '</span></div>' +
+      '<div class="slots" style="--n:' + (goal <= 10 ? 5 : 5) + '">' + Array.from({ length: goal }, (_, i) => '<span class="slot' + (onBoard[i] ? ' on' : '') + '">' + (onBoard[i] ? stkHtml(onBoard[i].k) : '') + '</span>').join('') + '</div>' +
+      '<p class="sgoal">' + goal + '개 모으면 <b>🎁 ' + esc(st.reward || '엄마가 정한 선물') + '</b>' + (have > goal ? ' · 다음 판에 ' + (have - goal) + '개 더 있어요' : '') + '</p>' +
+      (have >= goal ? '<button class="btn claim" id="hwClaim" data-act="hw-claim">🎁 보상 받기</button>' : '') +
+      (ed ? '<button class="mini" data-act="hw-reward">보상 정하기</button>' : '') + '</section>';
+
+    /* homework list: everything not done yet, and what was done in the last week */
+    const items = state.homework.filter(h => h.date && (!h.done || dayDiff(h.date, now) <= 7)).sort((a, b) => a.date.localeCompare(b.date) || (a.createdAt || 0) - (b.createdAt || 0));
+    const byDate = {}; items.forEach(h => (byDate[h.date] = byDate[h.date] || []).push(h));
+    const g = (state.stickers && state.stickers.got) || {};
+    html += '<section class="panel hwp"><h2>숙제</h2>';
+    if(!items.length) html += '<p class="hint">주말 숙제를 적어 두고, 다 하면 체크하세요. 체크할 때마다 스티커를 한 장 뽑아요.</p>';
+    Object.keys(byDate).sort().forEach(d => {
+      const list = byDate[d], done = list.filter(h => h.done).length, late = d < now && done < list.length;
+      html += '<div class="hwday"><div class="hwdh"><b>' + fmtK(d) + '</b>' + (d === now ? '<span class="badge">오늘</span>' : d === plusDays(now, 1) ? '<span class="badge soft">내일</span>' : late ? '<span class="badge late">지난 숙제</span>' : '') +
+        '<span class="hwcnt">' + (done === list.length ? (g['bonus_' + d] ? '🏅 다 했어요' : '다 했어요') : done + ' / ' + list.length) + '</span></div><ul class="hwlist">' +
+        list.map(h => '<li class="' + (h.done ? 'done' : '') + '"><button class="hwchk" data-act="hw-toggle" data-id="' + esc(h.id) + '" aria-pressed="' + !!h.done + '" aria-label="' + esc(h.text) + (h.done ? ' 다 했어요' : ' 아직 안 했어요') + '"' + (ed ? '' : ' disabled') + '></button>' +
+          '<span class="hwt">' + esc(h.text) + '</span>' + (h.done && g[h.id] ? stkHtml(g[h.id].k, 'sm') : '') +
+          (ed ? '<button class="x" data-act="hw-del" data-id="' + esc(h.id) + '" aria-label="숙제 지우기">×</button>' : '') + '</li>').join('') + '</ul></div>';
+    });
+    if(ed){
+      const def = state.hwDate || nextSat(), sat = weekendOf(nextSat())[0], sun = weekendOf(nextSat())[1];
+      html += '<form id="hwForm" class="hwform" autocomplete="off"><input type="text" id="hwText" maxlength="60" placeholder="예: 수학익힘 40~41쪽, 일기 쓰기" aria-label="숙제">' +
+        '<div class="hwdates"><button type="button" class="dchip" data-act="hw-date" data-id="' + now + '" aria-pressed="' + (def === now) + '">오늘</button>' +
+        (sat !== now ? '<button type="button" class="dchip" data-act="hw-date" data-id="' + sat + '" aria-pressed="' + (def === sat) + '">토 ' + md(sat) + '</button>' : '') +
+        (sun !== now ? '<button type="button" class="dchip" data-act="hw-date" data-id="' + sun + '" aria-pressed="' + (def === sun) + '">일 ' + md(sun) + '</button>' : '') +
+        '<input type="date" id="hwDate" value="' + def + '" aria-label="날짜"></div><button class="btn sm" type="submit">추가</button></form>';
+      /* last weekend's list again, when this weekend is still empty */
+      const [ts, tu] = weekendOf(nextSat()), ls = plusDays(ts, -7), lu = plusDays(tu, -7);
+      const last = state.homework.filter(h => h.date === ls || h.date === lu), thisW = state.homework.some(h => h.date === ts || h.date === tu);
+      if(last.length && !thisW) html += '<button class="btn plain sm" data-act="hw-copy">지난 주말 숙제 ' + last.length + '개 그대로 쓰기</button>';
+    }
+    html += '</section>';
+
+    /* collection book */
+    const counts = {}; got.forEach(x => { counts[x.k] = (counts[x.k] || 0) + 1; });
+    const found = STICKERS.filter(s => counts[s[0]]).length;
+    html += '<section class="panel"><h2>곤충·동물 도감 <span>' + found + ' / ' + STICKERS.length + '</span></h2>' +
+      (counts.gold ? '<p class="hint">🏅 황금 메달 ' + counts.gold + '개 · 하루 숙제를 다 하면 받아요</p>' : '<p class="hint">하루 숙제가 2개 이상일 때 모두 하면 🏅 황금 메달을 한 장 더 받아요.</p>') +
+      '<div class="dex">' + STICKERS.map(s => counts[s[0]]
+        ? '<div class="dx got">' + stkHtml(s[0]) + '<b>' + esc(s[2]) + '</b><small>' + (rarity(s[3]) ? rarity(s[3]) + ' · ' : '') + '×' + counts[s[0]] + '</small></div>'
+        : '<div class="dx"><span class="stk q">?</span><b>???</b><small>' + (rarity(s[3]) || '&nbsp;') + '</small></div>').join('') + '</div></section>';
+    $('#kid-homework').innerHTML = html;
+  }
+
+  function hwToggle(id){
+    const h = find(state.homework, id); if(!h) return;
+    const g = (state.stickers && state.stickers.got) || {}, upd = {}, nowMs = Date.now();
+    if(!h.done){
+      const k = drawSticker(), before = gotList().filter(x => x.k === k).length;
+      upd['homework/' + id + '/done'] = true; upd['homework/' + id + '/doneAt'] = nowMs;
+      upd['stickers/got/' + id] = { k, at: nowMs, d: h.date };
+      const day = state.homework.filter(x => x.date === h.date);
+      const bonus = day.length >= 2 && day.every(x => x.id === id || x.done) && !g['bonus_' + h.date];
+      if(bonus) upd['stickers/got/bonus_' + h.date] = { k: 'gold', at: nowMs + 1, d: h.date, bonus: true };
+      putMany(upd);
+      showSticker(k, before, bonus, h.date);
+    } else {
+      upd['homework/' + id + '/done'] = false; upd['homework/' + id + '/doneAt'] = null; upd['stickers/got/' + id] = null;
+      if(g['bonus_' + h.date]) upd['stickers/got/bonus_' + h.date] = null;
+      putMany(upd);
+    }
+  }
+  function showSticker(k, before, bonus, d){
+    const s = stk(k), st = state.stickers || {}, goal = Number(st.goal) || 10, have = Math.max(0, gotList().length - (Number(st.used) || 0));
+    $('#stkBig').innerHTML = stkHtml(k, 'big pop');
+    $('#stkTitle').textContent = before ? '또 만났어요! ' + s[2] : '새로 발견! ' + s[2];
+    $('#stkSub').textContent = [rarity(s[3]) ? rarity(s[3]) + ' 스티커예요!' : '', before ? '지금까지 ' + (before + 1) + '장' : '도감에 새로 들어갔어요', bonus ? (d === iso(today()) ? '오늘' : fmtK(d).replace(/ \(.\)$/, '')) + ' 숙제를 다 해서 🏅 황금 메달도 받았어요!' : ''].filter(Boolean).join(' · ');
+    $('#stkProg').textContent = '스티커판 ' + Math.min(have, goal) + ' / ' + goal + (have >= goal ? ' · 보상을 받을 수 있어요!' : '');
+    show($('#stkDlg'));
+  }
+  function openReward(){
+    const st = state.stickers || {}, goal = GOALS.indexOf(Number(st.goal)) >= 0 ? Number(st.goal) : 10;
+    $('#rwGoals').innerHTML = GOALS.map(n => '<button type="button" class="dchip" data-act="rw-goal" data-id="' + n + '" aria-pressed="' + (n === goal) + '">' + n + '개</button>').join('');
+    $('#rwGoals').dataset.v = goal; $('#rwText').value = st.reward || '';
+    show($('#rwDlg'));
+  }
+  $('#rwForm').addEventListener('submit', e => {
+    e.preventDefault();
+    hide($('#rwDlg'));
+    putMany({ 'stickers/goal': Number($('#rwGoals').dataset.v) || 10, 'stickers/reward': $('#rwText').value.trim() });
+  });
+  document.addEventListener('submit', e => {
+    if(e.target.id !== 'hwForm') return;
+    e.preventDefault();
+    const text = $('#hwText').value.trim(), d = $('#hwDate').value; if(!text || !d) return;
+    state.hwDate = d;
+    put('homework/' + newId('h'), { text, date: d, done: false, createdAt: Date.now() });
+    setTimeout(() => { const i = $('#hwText'); if(i) i.focus(); }, 0);
+  });
+  function hwClick(act, id, el){
+    if(act === 'hw-toggle'){ if(editable()) hwToggle(id); }
+    else if(act === 'hw-del'){ const h = find(state.homework, id); if(h){ const upd = { ['homework/' + id]: null }; if(state.stickers && state.stickers.got && state.stickers.got[id]) upd['stickers/got/' + id] = null; putMany(upd); } }
+    else if(act === 'hw-date'){ state.hwDate = id; $('#hwDate').value = id; el.parentNode.querySelectorAll('.dchip').forEach(b => b.setAttribute('aria-pressed', String(b === el))); }
+    else if(act === 'hw-copy'){
+      const [ts, tu] = weekendOf(nextSat()), ls = plusDays(ts, -7), lu = plusDays(tu, -7), upd = {}; let n = 0;
+      state.homework.filter(h => h.date === ls || h.date === lu).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)).forEach(h => { upd['homework/' + newId('h')] = { text: h.text, date: h.date === ls ? ts : tu, done: false, createdAt: Date.now() + n++ }; });
+      if(n){ putMany(upd); toast('이번 주말 숙제 ' + n + '개를 적었어요.'); }
+    }
+    else if(act === 'hw-reward'){ openReward(); }
+    else if(act === 'rw-goal'){ $('#rwGoals').dataset.v = id; $('#rwGoals').querySelectorAll('.dchip').forEach(b => b.setAttribute('aria-pressed', String(b === el))); }
+    else if(act === 'hw-claim'){
+      const st = state.stickers || {}, goal = Number(st.goal) || 10;
+      if(!armed(el, '엄마랑 같이 한 번 더 눌러요')) return true;
+      const cid = newId('c');
+      putMany({ 'stickers/used': (Number(st.used) || 0) + goal, ['stickers/claims/' + cid]: { at: Date.now(), goal, reward: st.reward || '' } });
+      $('#stkBig').innerHTML = '<span class="stk big pop">🎁</span>';
+      $('#stkTitle').textContent = '스티커 ' + goal + '개 완성!';
+      $('#stkSub').textContent = st.reward ? '보상: ' + st.reward : '엄마가 준비한 선물을 받아요!';
+      $('#stkProg').textContent = '스티커판은 새로 시작해요. 도감은 그대로 남아요.';
+      show($('#stkDlg'));
+    }
+    else return false;
+    return true;
+  }
+
   function kidClick(act, id, el){
+    if(hwClick(act, id, el)) return true;
     const wk = state.weeks[state.week];
     if(act === 'kid-tab'){ state.kidTab = id; render(); }
     else if(act === 'kid-go'){ state.kidTab = id || 'school'; const dd = el.dataset.day; if(dd){ state.week = mondayOf(dd); state.daySel = (parseD(dd).getDay() + 6) % 7; state.kidEdit = false; } go('kid'); }
@@ -2973,11 +3357,25 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
     else if(act === 'note-del'){ if(wk) del('school/weeks/' + state.week + '/notes/' + id); }
     else if(act === 'ac-new'){ openAcDlg(null); }
     else if(act === 'ac-edit'){ const a = find(state.academies, id); if(a && editable()) openAcDlg(a); }
-    else if(act === 'ac-add-session'){ $('#acSessions').insertAdjacentHTML('beforeend', sessRow({ d: 1, s: '', e: '' })); }
+    else if(act === 'ac-add-session'){ $('#acSessions').insertAdjacentHTML('beforeend', sessRow({ days: [], s: '', e: '' })); }
+    else if(act === 'ac-day'){ el.setAttribute('aria-pressed', String(el.getAttribute('aria-pressed') !== 'true')); }
+    else if(act === 'ac-weekdays'){
+      const bs = [...el.parentNode.querySelectorAll('.dchip[data-act="ac-day"]')].filter(b => +b.dataset.id >= 1 && +b.dataset.id <= 5);
+      const all = bs.every(b => b.getAttribute('aria-pressed') === 'true');
+      bs.forEach(b => b.setAttribute('aria-pressed', String(!all)));
+    }
+    else if(act === 'ac-plan'){
+      const a = find(state.academies, id); if(!a) return true;
+      const t = today(), nx = new Date(t.getFullYear(), t.getMonth() + 1, 1), pv = new Date(t.getFullYear(), t.getMonth() - 1, 1);
+      $('#acPlanTitle').textContent = a.name + ' 계획표는 몇 월 거예요?';
+      $('#acPlanMonths').innerHTML = [[ym(pv), '지난달'], [ym(t), '이번 달'], [ym(nx), '다음 달']].map((m, i) => '<button type="button" class="btn' + (i === 1 ? '' : ' plain') + '" data-act="ac-plan-month" data-id="' + m[0] + '" data-ac="' + esc(a.id) + '">' + ymLabel(m[0]) + ' <small>' + m[1] + '</small></button>').join('');
+      show($('#acPlanDlg'));
+    }
+    else if(act === 'ac-plan-month'){ upWeek = null; upPlan = { ac: el.dataset.ac, month: id }; hide($('#acPlanDlg')); $('#ntFile').click(); }
     else if(act === 'ac-del-session'){ const r = el.closest('.sr'); if(r) r.remove(); }
     else if(act === 'ac-emo'){ $('#acEmojis').dataset.v = id; $('#acEmojis').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === id))); }
-    else if(act === 'nt-photo'){ upWeek = null; $('#ntFile').click(); }
-    else if(act === 'sch-photo'){ upWeek = kidWeek(); $('#ntFile').click(); }
+    else if(act === 'nt-photo'){ upWeek = null; upPlan = null; $('#ntFile').click(); }
+    else if(act === 'sch-photo'){ upWeek = kidWeek(); upPlan = null; $('#ntFile').click(); }
     else if(act === 'nt-text'){ $('#ntTitle').value = ''; $('#ntBody').value = ''; show($('#ntTextDlg')); $('#ntBody').focus(); }
     else if(act === 'nt-open'){ openNotice(id); }
     else if(act === 'nt-zoom'){ const b = $('#ntViewBody'); b.classList.toggle('zoom'); el.textContent = b.classList.contains('zoom') ? '작게' : '크게'; }
@@ -2987,6 +3385,7 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
   function kidQuick(){
     if(state.kidTab === 'academy') openAcDlg(null);
     else if(state.kidTab === 'notes') $('#ntFile').click();
+    else if(state.kidTab === 'homework'){ const i = $('#hwText'); if(i){ i.scrollIntoView({ block: 'center' }); i.focus(); } }
     else kidClick('sch-photo');
   }
 
