@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="theme-color" content="#F2F4F6">
-<meta name="build" content="2026-12-03 13:39">
+<meta name="build" content="2026-12-03 13:46">
 <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -150,7 +150,7 @@ h1,h2,h3,p{margin:0}
 .dows span{text-align:center;font-size:12px;font-weight:600;color:var(--muted);padding:8px 0 6px}
 .dows span:first-child{color:var(--sun)}.dows span:last-child{color:var(--sat)}
 .week{border-top:1px solid var(--line)}
-.cell{border:0;background:transparent;min-width:0;min-height:84px;padding:5px 2px 4px;display:flex;flex-direction:column;gap:2px;text-align:left;border-radius:12px;margin:2px 0}
+.cell{--cpx:2px;border:0;background:transparent;min-width:0;min-height:84px;padding:5px var(--cpx) 4px;display:flex;flex-direction:column;gap:2px;text-align:left;border-radius:12px;margin:2px 0}
 .cell .num{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:13px;margin:0 auto 1px;flex:none}
 .cell.d0 .num{color:var(--sun)}.cell.d6 .num{color:var(--sat)}
 .cell.hol .num{color:var(--sun)}
@@ -170,7 +170,9 @@ h1,h2,h3,p{margin:0}
 .ev.trip{background:var(--ink);color:#fff;box-shadow:none;padding-left:4px}
 .more{font-size:10px;font-weight:600;color:var(--muted);padding-left:4px;line-height:13px}
 @media (min-width:720px){
-  .cell{min-height:112px;padding:6px 4px}
+  .cell{min-height:112px;padding:6px 4px;--cpx:4px}
+  .lbar{height:19px;line-height:19px}
+  .lbar b{font-size:12px;padding-left:7px}
   .ev{font-size:12px;line-height:19px;height:19px;padding:0 6px 0 8px}
   .more{font-size:11px}
   .hn{font-size:11.5px;line-height:16px}
@@ -705,6 +707,15 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
 .tile.sm{background:transparent;font-size:20px}
 .tile:has(i){background:transparent}
 .ev.trip{background:var(--accent-soft);color:var(--accent)}
+/* several-day bars */
+.lbar{display:block;height:15px;line-height:15px;margin:0 calc(-1 * var(--cpx));background:var(--ct,var(--accent-soft));flex:none}
+.lbar.trip{background:color-mix(in srgb,var(--accent) 16%,var(--surface))}
+.lbar.gap{background:transparent}
+.lbar.s{margin-left:1px;border-top-left-radius:5px;border-bottom-left-radius:5px}
+.lbar.e{margin-right:1px;border-top-right-radius:5px;border-bottom-right-radius:5px}
+.lbar b{position:relative;z-index:2;display:block;white-space:nowrap;font-size:10.5px;font-weight:600;padding-left:5px;color:var(--ink)}
+.lbar.trip b{color:var(--accent-press)}
+.cell.sel .lbar.trip{background:color-mix(in srgb,var(--accent) 24%,var(--surface))}
 .rchip{background:transparent;box-shadow:inset 0 0 0 1px var(--line);font-weight:600}
 .rchip[aria-pressed="true"]{box-shadow:none}
 .bchip{background:transparent;box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font-weight:600}
@@ -1875,12 +1886,29 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
     const g0 = iso(d), g1 = plusDays(g0, weeks * 7 - 1);
     const brAcs = state.academies.filter(a => breaksOf(a).some(b => b.s <= g1 && b.e >= g0)).slice(0, 3);
     const shortAc = n => String(n || '').replace(/(어학원|학원)$/, '') || n;
+    const isLong = ev => !ev.repeat && ev.end && ev.end > ev.date;
     for(let w = 0; w < weeks; w++){
       html += '<div class="week">';
+      /* trips and several-day events run as one bar across the week, each in its own lane */
+      const ws = iso(d), we = plusDays(ws, 6), longs = [];
+      state.trips.forEach(t => { const st = t.start, en = t.end || t.start; if(st && st <= we && en >= ws) longs.push({ st, en, s0: st < ws ? ws : st, e0: en > we ? we : en, label: tripEm(t) + ' ' + (t.name || '여행'), cls: 'trip' }); });
+      state.events.forEach(ev => { if(!isLong(ev) || !shown(ev) || ev.date > we || ev.end < ws) return; longs.push({ st: ev.date, en: ev.end, s0: ev.date < ws ? ws : ev.date, e0: ev.end > we ? we : ev.end, label: (ev.emoji ? ev.emoji + ' ' : '') + (ev.title || ''), cls: colorCls(ev.who) }); });
+      longs.sort((a, b) => a.s0.localeCompare(b.s0) || b.e0.localeCompare(a.e0));
+      const laneEnd = [];
+      longs.forEach(x => { let l = laneEnd.findIndex(e0 => e0 < x.s0); if(l < 0){ l = laneEnd.length; laneEnd.push(''); } laneEnd[l] = x.e0; x.lane = l; });
+      const lanes = Math.min(laneEnd.length, 3);
       for(let i = 0; i < 7; i++){
         const s = iso(d), e = dayEntries(s);
-        const chips = e.trips.map(t => ({ cls: 'trip', text: t.name || '여행' })).concat(e.events.map(ev => ({ cls: colorCls(ev.who), text: (ev.emoji ? ev.emoji + ' ' : '') + (ev.title || '') })));
-        const hol = holiday(s), max = hol ? 2 : 3;
+        let bars = '';
+        for(let l = 0; l < lanes; l++){
+          const x = longs.find(y => y.lane === l && y.s0 <= s && y.e0 >= s);
+          if(!x){ bars += '<span class="lbar gap"></span>'; continue; }
+          const st = s === x.s0, en = s === x.e0;
+          bars += '<span class="lbar ' + x.cls + (s === x.st ? ' s' : '') + (s === x.en ? ' e' : '') + '">' + (st ? '<b>' + esc(x.label) + '</b>' : '') + '</span>';
+        }
+        const hidden = longs.filter(y => y.lane >= lanes && y.s0 <= s && y.e0 >= s).length;
+        const chips = e.events.filter(ev => !isLong(ev)).map(ev => ({ cls: colorCls(ev.who), text: (ev.emoji ? ev.emoji + ' ' : '') + (ev.title || '') }));
+        const hol = holiday(s), max = Math.max(1, (hol ? 2 : 3) - lanes);
         const showN = chips.length > max ? max - 1 : chips.length;
         let brk = '', brkLabel = '';
         brAcs.forEach((a, lane) => {
@@ -1889,10 +1917,10 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
           brk += '<span class="brk ' + colorClsAc(a) + (st ? ' s' : '') + (en ? ' e' : '') + '" style="bottom:' + (4 + lane * 14) + 'px">' + (st ? '<b>' + esc(shortAc(a.name) + ' ' + (b.t || '휴원')) + '</b>' : '') + '</span>';
           brkLabel += ', ' + a.name + ' ' + (b.t || '쉬는 날');
         });
-        html += '<button class="cell d' + i + (d.getMonth() === m ? '' : ' out') + (s === state.sel ? ' sel' : '') + (s === now ? ' today' : '') + (hol ? ' hol' : '') + '" data-act="pick-day" data-id="' + s + '" aria-label="' + fmtLong(s) + (hol ? ', ' + hol : '') + ', 일정 ' + chips.length + '개' + brkLabel + '"' + (s === state.sel ? ' aria-pressed="true"' : '') + (brk ? ' style="padding-bottom:' + (4 + brAcs.length * 14) + 'px"' : '') + '>' +
-          '<span class="num">' + d.getDate() + '</span>' + (hol ? '<span class="hn">' + hol + '</span>' : '') +
+        html += '<button class="cell d' + i + (d.getMonth() === m ? '' : ' out') + (s === state.sel ? ' sel' : '') + (s === now ? ' today' : '') + (hol ? ' hol' : '') + '" data-act="pick-day" data-id="' + s + '" aria-label="' + fmtLong(s) + (hol ? ', ' + hol : '') + ', 일정 ' + (e.trips.length + e.events.length) + '개' + brkLabel + '"' + (s === state.sel ? ' aria-pressed="true"' : '') + (brk ? ' style="padding-bottom:' + (4 + brAcs.length * 14) + 'px"' : '') + '>' +
+          '<span class="num">' + d.getDate() + '</span>' + bars + (hol ? '<span class="hn">' + hol + '</span>' : '') +
           chips.slice(0, showN).map(c => '<span class="ev ' + c.cls + '">' + esc(c.text) + '</span>').join('') +
-          (chips.length > showN ? '<span class="more">+' + (chips.length - showN) + '</span>' : '') + brk + '</button>';
+          (chips.length - showN + hidden > 0 ? '<span class="more">+' + (chips.length - showN + hidden) + '</span>' : '') + brk + '</button>';
         d.setDate(d.getDate() + 1);
       }
       html += '</div>';
