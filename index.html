@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="theme-color" content="#F2F4F6">
-<meta name="build" content="2026-12-03 13:46">
+<meta name="build" content="2026-12-03 14:13">
 <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -713,7 +713,7 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
 .lbar.gap{background:transparent}
 .lbar.s{margin-left:1px;border-top-left-radius:5px;border-bottom-left-radius:5px}
 .lbar.e{margin-right:1px;border-top-right-radius:5px;border-bottom-right-radius:5px}
-.lbar b{position:relative;z-index:2;display:block;white-space:nowrap;font-size:10.5px;font-weight:600;padding-left:5px;color:var(--ink)}
+.lbar b{position:relative;z-index:2;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10.5px;font-weight:600;padding-left:5px;color:var(--ink)}
 .lbar.trip b{color:var(--accent-press)}
 .cell.sel .lbar.trip{background:color-mix(in srgb,var(--accent) 24%,var(--surface))}
 .rchip{background:transparent;box-shadow:inset 0 0 0 1px var(--line);font-weight:600}
@@ -1903,8 +1903,9 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
         for(let l = 0; l < lanes; l++){
           const x = longs.find(y => y.lane === l && y.s0 <= s && y.e0 >= s);
           if(!x){ bars += '<span class="lbar gap"></span>'; continue; }
-          const st = s === x.s0, en = s === x.e0;
-          bars += '<span class="lbar ' + x.cls + (s === x.st ? ' s' : '') + (s === x.en ? ' e' : '') + '">' + (st ? '<b>' + esc(x.label) + '</b>' : '') + '</span>';
+          /* the name sits only over its own bar; a one-day carry-over into a new week shows no name */
+          const span = dayDiff(x.s0, x.e0) + 1, cont = s !== x.st, st = s === x.s0 && !(cont && span < 2);
+          bars += '<span class="lbar ' + x.cls + (s === x.st ? ' s' : '') + (s === x.en ? ' e' : '') + '">' + (st ? '<b style="width:calc(' + span + ' * 100% - 6px)">' + esc(x.label) + '</b>' : '') + '</span>';
         }
         const hidden = longs.filter(y => y.lane >= lanes && y.s0 <= s && y.e0 >= s).length;
         const chips = e.events.filter(ev => !isLong(ev)).map(ev => ({ cls: colorCls(ev.who), text: (ev.emoji ? ev.emoji + ' ' : '') + (ev.title || '') }));
