@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="theme-color" content="#F2F4F6">
-<meta name="build" content="2026-12-03 14:13">
+<meta name="build" content="2026-12-03 14:52">
 <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -531,6 +531,13 @@ dialog h2{font-size:22px;font-weight:700;letter-spacing:-.03em}
 .notes .nt{flex:1;min-width:10em;font-size:14px;font-weight:600;overflow-wrap:anywhere}
 .notes .na{display:flex;gap:6px}
 .pre{white-space:pre-wrap;font-size:14px;overflow-wrap:anywhere;margin:0}
+.sbl li{flex-wrap:nowrap}
+.sbl .nt{min-width:0;flex:1}
+.sbform{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.sbform .tr{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:5px;align-items:center}
+.sbform .tr span{color:var(--muted);font-weight:600}
+.sbform input[type="date"]{min-width:0;padding-left:8px;padding-right:4px}
+.sbform .btn{align-self:flex-start}
 .rowform{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin-top:10px}
 .rowform input[type="text"]{grid-column:1/-1}
 .actrow{display:flex;flex-wrap:wrap;gap:8px}
@@ -1553,7 +1560,7 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
     status:'loading', view:'cal', tripId:null, tripTab:'sum', bookings:[], spends:[], placeCat:'', noteFor:null,
     y:t0.getFullYear(), m:t0.getMonth(), sel:iso(t0), filter:null,
     trips:[], people:[], events:[], todos:[], items:[], checks:[], places:[],
-    kidTab:'school', week:null, daySel:null, kidEdit:false, weeks:{}, academies:[], notices:[], homework:[], stickers:{}, hwDate:null, hwsrc:[], hwdone:{}, hwDay:null, dexOpen:false
+    kidTab:'school', week:null, daySel:null, kidEdit:false, weeks:{}, academies:[], notices:[], homework:[], stickers:{}, hwDate:null, school:{ name:'학교', color:'green', breaks:[] }, hwsrc:[], hwdone:{}, hwDay:null, dexOpen:false
   };
   let tree = {};
   let es = null, loadTimer = null, retryTimer = null, lastView = null;
@@ -1719,6 +1726,7 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
     state.events = list(tree.events);
     state.todos = list(tree.todos).sort(byOrder);
     state.weeks = (tree.school && tree.school.weeks && typeof tree.school.weeks === 'object') ? tree.school.weeks : {};
+    state.school = { name: '학교', color: 'green', breaks: (tree.school && tree.school.breaks) || [] };
     state.academies = list(tree.academies).sort(byOrder);
     state.notices = list(tree.notices);
     state.homework = list(tree.homework);
@@ -1884,7 +1892,7 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
     let html = '<div class="dows">' + WD.split('').map(w => '<span>' + w + '</span>').join('') + '</div>';
     /* academy breaks: a thin line under the days, one lane per academy that has a break on screen */
     const g0 = iso(d), g1 = plusDays(g0, weeks * 7 - 1);
-    const brAcs = state.academies.filter(a => breaksOf(a).some(b => b.s <= g1 && b.e >= g0)).slice(0, 3);
+    const brAcs = [state.school].concat(state.academies).filter(a => breaksOf(a).some(b => b.s <= g1 && b.e >= g0)).slice(0, 3);
     const shortAc = n => String(n || '').replace(/(어학원|학원)$/, '') || n;
     const isLong = ev => !ev.repeat && ev.end && ev.end > ev.date;
     for(let w = 0; w < weeks; w++){
@@ -3122,6 +3130,7 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
     else renderNotices();
   }
   function colorClsAc(a){ return 'c-' + (COLORS.indexOf(a.color) >= 0 ? a.color : 'blue'); }
+  function schoolOff(d){ const b = breaksOf(state.school).find(x => d >= x.s && d <= x.e); return b ? (b.t || '쉬는 날') : ''; }
   function breaksOf(a){ return (Array.isArray(a.breaks) ? a.breaks : Object.values(a.breaks || {})).filter(b => b && b.s).map(b => ({ s: b.s, e: b.e && b.e >= b.s ? b.e : b.s, t: b.t || '' })); }
   /* why an academy has no class that day: a public holiday (unless it runs on holidays) or a registered break */
   function acOff(a, d){
@@ -3148,11 +3157,13 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
     const now = iso(today()), t = today(), wd = t.getDay(), lines = [];
     const wk = state.weeks[mondayOf(now)], hol = holiday(now);
     if(hol && wd >= 1 && wd <= 5) lines.push(['쉬는 날', hol + ' · 학교는 쉬어요']);
-    if(wk && wd >= 1 && wd <= 5 && !hol){
+    const sOff = wd >= 1 && wd <= 5 && !hol ? schoolOff(now) : '';
+    if(sOff) lines.push(['학교', '오늘은 쉬어요 (' + sOff + ')']);
+    if(wk && wd >= 1 && wd <= 5 && !hol && !sOff){
       const lp = lastPeriod(wk, wd - 1);
       if(lp >= 0) lines.push(['학교', (lp + 1) + '교시 · 수업 끝 ' + fmtTime(timeOf(wk, lp)[1])]);
     }
-    if(!hasGrid(wk) && wd >= 1 && wd <= 5 && !hol){
+    if(!hasGrid(wk) && wd >= 1 && wd <= 5 && !hol && !sOff){
       const n = state.notices.filter(x => x.week === mondayOf(now) && x.fid && x.kind === 'week').length;
       if(n) lines.push(['학교', '이번 주 주간학습 사진이 있어요 (학교 탭)']);
     }
@@ -3191,6 +3202,7 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
       if(ed) html += '<div class="actrow">' + (photos.length ? '<button class="btn plain sm" data-act="sch-photo">사진 더 올리기</button>' : '') +
         '<button class="btn plain sm" data-act="sch-import">요일별 시간표로 만들기</button>' + (photos.length ? '' : '<button class="btn plain sm" data-act="sch-blank">빈 시간표 직접 쓰기</button>') +
         (wk ? '<button class="btn danger sm" data-act="sch-del">이 주 알림 지우기</button>' : '') + '</div>';
+      html += schoolBreaksPanel(ed);
       $('#kid-school').innerHTML = html; fillPhotos($('#kid-school')); return;
     }
     const P = periodsOf(wk), editing = ed && state.kidEdit;
@@ -3229,7 +3241,15 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
     if(wk.memo) html += '<section class="panel"><h2>가정통신</h2><p class="pre">' + esc(wk.memo) + '</p></section>';
     html += '<div class="actrow">' + (photo ? '<button class="btn plain sm" data-act="nt-open" data-id="' + esc(photo.id) + '">이 주 사진 보기</button>' : '') +
       (ed ? '<button class="btn plain sm" data-act="sch-edit">' + (editing ? '고치기 끝' : '직접 고치기') + '</button><button class="btn plain sm" data-act="sch-import">붙여넣기로 바꾸기</button><button class="btn danger sm" id="schDel" data-act="sch-del">이 주 지우기</button>' : '') + '</div>';
+    html += schoolBreaksPanel(ed);
     $('#kid-school').innerHTML = html;
+  }
+  function schoolBreaksPanel(ed){
+    const now = iso(today()), list = breaksOf(state.school).map((b, i) => Object.assign({ i }, b)).filter(b => b.e >= now).sort((a, b) => a.s.localeCompare(b.s));
+    return '<section class="panel"><h2>학교 쉬는 날 <span>' + (list.length ? list.length + '개' : '') + '</span></h2>' +
+      (list.length ? '<ul class="notes sbl">' + list.map(b => '<li><span class="nd">' + md(b.s) + (b.e !== b.s ? '~' + md(b.e) : '') + '</span><span class="nt">' + esc(b.t || '쉬는 날') + '</span>' + (ed ? '<span class="na"><button class="x" data-act="sb-del" data-id="' + b.i + '" aria-label="쉬는 날 지우기">×</button></span>' : '') + '</li>').join('') + '</ul>'
+        : '<p class="hint">방학, 재량휴업일, 개교기념일을 넣어 두면 그날은 학교 일정이 빠지고 달력에 얇은 줄로 보여요.</p>') +
+      (ed ? '<form id="sbForm" class="sbform" autocomplete="off"><input type="text" id="sbName" maxlength="20" placeholder="예: 겨울방학, 재량휴업일" aria-label="쉬는 이유"><div class="tr"><input type="date" id="sbStart" aria-label="시작"><span>~</span><input type="date" id="sbEnd" aria-label="끝 (하루면 비워 두세요)"></div><button class="btn sm" type="submit">추가</button></form>' : '') + '</section>';
   }
   function hasGrid(wk){
     if(!wk) return false; if(wk.grid) return true;
@@ -3383,6 +3403,14 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
     const arr = wk.notes ? Object.keys(wk.notes).map(k => wk.notes[k]).filter(Boolean) : [];
     arr.push({ d, t }); put('school/weeks/' + state.week + '/notes', arr);
   }
+  document.addEventListener('submit', e => {
+    if(e.target.id !== 'sbForm') return;
+    e.preventDefault();
+    let st = $('#sbStart').value, en = $('#sbEnd').value || st; if(!st){ toast('시작 날짜를 골라 주세요.'); return; }
+    if(en < st){ const x = st; st = en; en = x; }
+    const list = breaksOf(state.school).concat([{ s: st, e: en, t: $('#sbName').value.trim() }]).sort((a, b) => a.s.localeCompare(b.s));
+    put('school/breaks', list);
+  });
   document.addEventListener('submit', e => {
     if(e.target.id !== 'knForm') return;
     e.preventDefault();
@@ -3842,6 +3870,7 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
       put('todos/' + newId('d'), { text: md(n.d) + ' (' + WD[parseD(n.d).getDay()] + ') ' + n.t, who: '', done: false, createdAt: Date.now() });
       put('school/weeks/' + state.week + '/notes/' + id + '/todo', true); toast('할 일에 넣었어요.');
     }
+    else if(act === 'sb-del'){ const list = breaksOf(state.school); list.splice(Number(id), 1); put('school/breaks', list); }
     else if(act === 'note-del'){ if(wk) del('school/weeks/' + state.week + '/notes/' + id); }
     else if(act === 'ac-new'){ openAcDlg(null); }
     else if(act === 'ac-edit'){ const a = find(state.academies, id); if(a && editable()) openAcDlg(a); }
@@ -3886,7 +3915,9 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
     const wd = parseD(d).getDay(); let rows = '';
     const parts = []; let toSchool = false;
     const wk = state.weeks[mondayOf(d)];
-    if(wk && wd >= 1 && wd <= 5 && !holiday(d)){ const lp = lastPeriod(wk, wd - 1); if(lp >= 0){ parts.push('학교 ' + shortT(timeOf(wk, lp)[1]) + ' 끝'); toSchool = true; } }
+    const sOff = wd >= 1 && wd <= 5 && !holiday(d) ? schoolOff(d) : '';
+    if(sOff) parts.push('학교 쉼(' + sOff + ')');
+    if(wk && wd >= 1 && wd <= 5 && !holiday(d) && !sOff){ const lp = lastPeriod(wk, wd - 1); if(lp >= 0){ parts.push('학교 ' + shortT(timeOf(wk, lp)[1]) + ' 끝'); toSchool = true; } }
     const seen = new Set();
     sessionsOn(d, true).forEach(v => {
       if(v.off){ if(v.off.kind === 'break' && !seen.has(v.a)){ seen.add(v.a); parts.push(v.a.name + ' 쉼(' + v.off.why + ')'); } return; }
