@@ -157,6 +157,12 @@ h1,h2,h3,p{margin:0}
 .hol-tag{font-size:14px;font-weight:600;color:var(--sun);letter-spacing:0}
 .cell.out > *{opacity:.35}
 .cell.sel{background:var(--accent-soft)}
+.cell{position:relative}
+.brk{position:absolute;left:0;right:0;height:3px;background:var(--c);opacity:.85;pointer-events:none}
+.brk.s{left:3px;border-top-left-radius:2px;border-bottom-left-radius:2px}
+.brk.e{right:3px;border-top-right-radius:2px;border-bottom-right-radius:2px}
+.brk b{position:absolute;left:1px;bottom:5px;font-size:9.5px;font-weight:600;line-height:1;color:var(--c);white-space:nowrap;z-index:2}
+@media (min-width:600px){.brk b{font-size:11px}}
 .cell.today .num{background:var(--accent);color:#fff}
 @media (hover:hover){.cell:hover{background:var(--soft)}.cell.sel:hover{background:var(--accent-soft)}}
 .ev{display:block;font-size:10.5px;font-weight:600;line-height:15px;height:15px;padding:0 3px 0 5px;border-radius:5px;background:var(--ct);box-shadow:inset 2px 0 0 var(--c);white-space:nowrap;overflow:hidden}
@@ -1849,6 +1855,10 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
     const first = new Date(y, m, 1), weeks = Math.ceil((first.getDay() + new Date(y, m + 1, 0).getDate()) / 7);
     const d = new Date(y, m, 1 - first.getDay());
     let html = '<div class="dows">' + WD.split('').map(w => '<span>' + w + '</span>').join('') + '</div>';
+    /* academy breaks: a thin line under the days, one lane per academy that has a break on screen */
+    const g0 = iso(d), g1 = plusDays(g0, weeks * 7 - 1);
+    const brAcs = state.academies.filter(a => breaksOf(a).some(b => b.s <= g1 && b.e >= g0)).slice(0, 3);
+    const shortAc = n => String(n || '').replace(/(어학원|학원)$/, '') || n;
     for(let w = 0; w < weeks; w++){
       html += '<div class="week">';
       for(let i = 0; i < 7; i++){
@@ -1856,10 +1866,17 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
         const chips = e.trips.map(t => ({ cls: 'trip', text: t.name || '여행' })).concat(e.events.map(ev => ({ cls: colorCls(ev.who), text: (ev.emoji ? ev.emoji + ' ' : '') + (ev.title || '') })));
         const hol = holiday(s), max = hol ? 2 : 3;
         const showN = chips.length > max ? max - 1 : chips.length;
-        html += '<button class="cell d' + i + (d.getMonth() === m ? '' : ' out') + (s === state.sel ? ' sel' : '') + (s === now ? ' today' : '') + (hol ? ' hol' : '') + '" data-act="pick-day" data-id="' + s + '" aria-label="' + fmtLong(s) + (hol ? ', ' + hol : '') + ', 일정 ' + chips.length + '개"' + (s === state.sel ? ' aria-pressed="true"' : '') + '>' +
+        let brk = '', brkLabel = '';
+        brAcs.forEach((a, lane) => {
+          const b = breaksOf(a).find(x => s >= x.s && s <= x.e); if(!b) return;
+          const st = s === b.s || i === 0, en = s === b.e || i === 6;
+          brk += '<span class="brk ' + colorClsAc(a) + (st ? ' s' : '') + (en ? ' e' : '') + '" style="bottom:' + (4 + lane * 14) + 'px">' + (st ? '<b>' + esc(shortAc(a.name) + ' ' + (b.t || '휴원')) + '</b>' : '') + '</span>';
+          brkLabel += ', ' + a.name + ' ' + (b.t || '쉬는 날');
+        });
+        html += '<button class="cell d' + i + (d.getMonth() === m ? '' : ' out') + (s === state.sel ? ' sel' : '') + (s === now ? ' today' : '') + (hol ? ' hol' : '') + '" data-act="pick-day" data-id="' + s + '" aria-label="' + fmtLong(s) + (hol ? ', ' + hol : '') + ', 일정 ' + chips.length + '개' + brkLabel + '"' + (s === state.sel ? ' aria-pressed="true"' : '') + (brk ? ' style="padding-bottom:' + (4 + brAcs.length * 14) + 'px"' : '') + '>' +
           '<span class="num">' + d.getDate() + '</span>' + (hol ? '<span class="hn">' + hol + '</span>' : '') +
           chips.slice(0, showN).map(c => '<span class="ev ' + c.cls + '">' + esc(c.text) + '</span>').join('') +
-          (chips.length > showN ? '<span class="more">+' + (chips.length - showN) + '</span>' : '') + '</button>';
+          (chips.length > showN ? '<span class="more">+' + (chips.length - showN) + '</span>' : '') + brk + '</button>';
         d.setDate(d.getDate() + 1);
       }
       html += '</div>';
@@ -3058,6 +3075,7 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
     else if(state.kidTab === 'homework') renderHomework();
     else renderNotices();
   }
+  function colorClsAc(a){ return 'c-' + (COLORS.indexOf(a.color) >= 0 ? a.color : 'blue'); }
   function breaksOf(a){ return (Array.isArray(a.breaks) ? a.breaks : Object.values(a.breaks || {})).filter(b => b && b.s).map(b => ({ s: b.s, e: b.e && b.e >= b.s ? b.e : b.s, t: b.t || '' })); }
   /* why an academy has no class that day: a public holiday (unless it runs on holidays) or a registered break */
   function acOff(a, d){
