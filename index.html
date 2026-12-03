@@ -9,6 +9,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="theme-color" content="#F2F4F6">
+<meta name="build" content="2026-12-03 13:39">
 <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -785,6 +786,7 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
       <div id="themePick" class="themes" role="group" aria-label="화면 테마"></div>
       <p class="hint">테마는 이 기기에만 적용돼요. 가족마다 좋아하는 색으로 쓸 수 있어요.</p>
     </section>
+    <p class="hint" id="buildInfo" style="text-align:center"></p>
     <section class="panel">
       <h2>가족 <span id="famCount"></span></h2>
       <ul id="famView" class="fmem"></ul>
@@ -1787,8 +1789,22 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
     };
   }
   /* coming back to the app after a while: the old stream is often silently dead, so open a fresh one */
+  /* a newer page on GitHub: reload when coming back to the app, unless a window is open */
+  const BUILD = (document.querySelector('meta[name="build"]') || {}).content || '';
+  let lastCheck = 0;
+  function checkUpdate(){
+    if(location.protocol === 'file:' || !BUILD || Date.now() - lastCheck < 60000) return;
+    lastCheck = Date.now();
+    fetch(location.href.split('#')[0], { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
+      const m = /<meta name="build" content="([^"]+)"/.exec(t || '');
+      if(!m || m[1] === BUILD || m[1] === '__BUILD__') return;
+      if(document.querySelector('dialog[open]')) toast('새 버전이 있어요. 창을 닫고 앱을 다시 열면 바뀌어요.');
+      else location.reload();
+    }).catch(() => {});
+  }
   document.addEventListener('visibilitychange', () => {
     if(document.hidden){ hiddenAt = Date.now(); return; }
+    if(hiddenAt && Date.now() - hiddenAt > 20000) checkUpdate();
     if((hiddenAt && Date.now() - hiddenAt > 20000) || (state.status !== 'ready' && state.status !== 'blocked' && state.status !== 'denied')) connect();
   });
   window.addEventListener('pageshow', e => { if(e.persisted && state.status !== 'blocked' && state.status !== 'denied') connect(); });
@@ -2651,6 +2667,7 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
 
   function renderFamilyView(){
     renderThemes();
+    { const b = $('#buildInfo'); if(b) b.textContent = BUILD && BUILD !== '__BUILD__' ? '버전 ' + BUILD.replace(/^\d{4}-(\d\d)-(\d\d) /, (_, mo, d) => Number(mo) + '월 ' + Number(d) + '일 ') : ''; }
     const ed = editable();
     $('#famCount').textContent = state.people.length ? state.people.length + '명' : '';
     $('#famView').innerHTML = state.people.length ? state.people.map(p =>
