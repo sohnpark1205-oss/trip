@@ -706,6 +706,8 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
 .dd .em,.ddpill .em{background:transparent;font-size:20px}
 .ah h2,.vh h1{letter-spacing:-.02em}
 .icon-btn{background:transparent;color:var(--muted)}
+.vh{align-items:center;min-height:44px}
+.vh .btn{flex:none}
 .icon-btn:hover{background:rgba(25,31,40,.06)}
 .vh h1{font-size:28px;font-weight:700}
 .ttabs .tt[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(25,31,40,.1)}
@@ -1396,6 +1398,9 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
     <label class="f">여행 이름
       <input type="text" id="trName" maxlength="40" required placeholder="예: 겨울 제주 가족여행">
     </label>
+    <div class="f">아이콘
+      <div class="acemo" id="trEmojis" role="group" aria-label="여행 아이콘"></div>
+    </div>
     <div class="two">
       <label class="f">국내 / 해외
         <select id="trKind">
@@ -1820,7 +1825,7 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
 
     /* d-days: upcoming trips, plus events the family flagged */
     const dds = [];
-    state.trips.forEach(t => { if(t.start && (t.end || t.start) >= now){ const n = Math.max(0, dayDiff(now, t.start)); dds.push({ n, label: t.name || '여행', big: n ? 'D-' + n : '여행 중', act: 'open-trip', id: t.id, cls: '', em: '✈️' }); } });
+    state.trips.forEach(t => { if(t.start && (t.end || t.start) >= now){ const n = Math.max(0, dayDiff(now, t.start)); dds.push({ n, label: t.name || '여행', big: n ? 'D-' + n : '여행 중', act: 'open-trip', id: t.id, cls: '', em: tripEm(t) }); } });
     state.events.forEach(ev => { if(!ev.dday) return; const nx = nextOcc(ev, now); if(nx){ const n = dayDiff(now, nx); dds.push({ n, label: ev.title || '', big: n ? 'D-' + n : 'D-DAY', act: 'goto-day', id: nx, cls: person(ev.who) ? colorCls(ev.who) : '', em: evEmoji(ev) || '⭐' }); } });
     dds.sort((a, b) => a.n - b.n);
     const mode = calMode(), f = state.filter ? person(state.filter) : null, near = dds[0];
@@ -1891,7 +1896,7 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
       let rows = '';
       trips.forEach(t => {
         const until = t.end && t.end !== d ? '~ ' + fmtK(t.end) : '';
-        rows += '<button class="mrow" data-act="open-trip" data-id="' + esc(t.id) + '"><span class="tile sm">✈️</span><span class="t">' + esc(t.name || '이름 없는 여행') + (until ? '<small>' + esc(until) + '</small>' : '') + '</span><span class="mt">여행</span></button>';
+        rows += '<button class="mrow" data-act="open-trip" data-id="' + esc(t.id) + '"><span class="tile sm">' + tripEm(t) + '</span><span class="t">' + esc(t.name || '이름 없는 여행') + (until ? '<small>' + esc(until) + '</small>' : '') + '</span><span class="mt">여행</span></button>';
       });
       evs.forEach(ev => {
         const em = evEmoji(ev), sub = [person(ev.who) ? whoName(ev.who) : '', (!ev.repeat && ev.end && ev.end > ev.date) ? '~ ' + fmtK(ev.end) : ''].filter(Boolean).join(' · ');
@@ -1912,7 +1917,7 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
     let rows = '';
     e.trips.forEach(t => {
       const idx = tripDays(t).indexOf(d) + 1, n = list((tree.items || {})[t.id]).filter(i => i.day === d).length;
-      rows += '<li class="arow"><button class="abody" data-act="open-trip" data-id="' + esc(t.id) + '"><span class="tile">✈️</span><span class="amain"><span class="t">' + esc(t.name || '이름 없는 여행') + '</span><span class="meta">' + idx + '일차' + (t.dest ? ' · ' + esc(t.dest) : '') + ' · 여행 일정 ' + n + '개 보기 ›</span></span><span class="atime all">여행</span></button></li>';
+      rows += '<li class="arow"><button class="abody" data-act="open-trip" data-id="' + esc(t.id) + '"><span class="tile">' + tripEm(t) + '</span><span class="amain"><span class="t">' + esc(t.name || '이름 없는 여행') + '</span><span class="meta">' + idx + '일차' + (t.dest ? ' · ' + esc(t.dest) : '') + ' · 여행 일정 ' + n + '개 보기 ›</span></span><span class="atime all">여행</span></button></li>';
     });
     rows += kidAgendaRows(d);
     e.events.forEach(ev => {
@@ -2029,7 +2034,7 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
     $('#tripList').innerHTML = state.trips.length ? state.trips.map(t => {
       const days = tripDays(t), span = days.length > 1 ? (days.length - 1) + '박 ' + days.length + '일' : (days.length === 1 ? '당일' : '');
       const range = t.start ? fmtK(t.start) + (t.end && t.end !== t.start ? ' ~ ' + fmtK(t.end) : '') : '날짜 미정';
-      return '<li><button class="tcard' + ((t.end || t.start || '') < now ? ' past' : '') + '" data-act="open-trip" data-id="' + esc(t.id) + '"><span class="tile">✈️</span><span class="tm"><span class="t">' + esc(t.name || '이름 없는 여행') + '</span><span class="meta">' + esc([t.dest, range, span].filter(Boolean).join(' · ')) + '</span></span><span class="dn">' + tripBadge(t) + '</span></button></li>';
+      return '<li><button class="tcard' + ((t.end || t.start || '') < now ? ' past' : '') + '" data-act="open-trip" data-id="' + esc(t.id) + '"><span class="tile">' + tripEm(t) + '</span><span class="tm"><span class="t">' + esc(t.name || '이름 없는 여행') + '</span><span class="meta">' + esc([t.dest, range, span].filter(Boolean).join(' · ')) + '</span></span><span class="dn">' + tripBadge(t) + '</span></button></li>';
     }).join('') : '<li class="empty"><h2>' + (state.status === 'loading' ? '여행을 불러오는 중이에요' : '아직 여행이 없어요 ✈️') + '</h2>' + (state.status === 'loading' ? '' : '<p>여행을 만들면 달력에 기간이 표시되고, 날짜별 일정과 맛집, 준비물, 경비를 함께 정리할 수 있어요.</p>') + '</li>';
   }
 
@@ -2410,7 +2415,7 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
       const ev = x.ev, em = evEmoji(ev), sub = [person(ev.who) ? whoName(ev.who) : '', repeatLabel(ev), fmtTime(ev.time)].filter(Boolean).join(' · ');
       return '<button class="mrow ' + colorCls(ev.who) + '" data-act="goto-event" data-id="' + x.when + '"><span class="tile sm">' + (em ? esc(em) : '<i></i>') + '</span><span class="t">' + esc(ev.title || '') + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span><span class="qwhen' + (x.past ? ' past' : '') + '">' + (x.when === now ? '오늘' : fmtK(x.when)) + '</span></button>';
     }).join('') + '</section>';
-    if(trips.length) html += '<section class="card qgrp"><h2>여행 ' + trips.length + '</h2>' + trips.map(t => '<button class="mrow" data-act="open-trip" data-id="' + esc(t.id) + '"><span class="tile sm">✈️</span><span class="t">' + esc(t.name || '') + (t.dest ? '<small>' + esc(t.dest) + '</small>' : '') + '</span><span class="qwhen' + ((t.end || t.start || '') < now ? ' past' : '') + '">' + (t.start ? fmtK(t.start) : '') + '</span></button>').join('') + '</section>';
+    if(trips.length) html += '<section class="card qgrp"><h2>여행 ' + trips.length + '</h2>' + trips.map(t => '<button class="mrow" data-act="open-trip" data-id="' + esc(t.id) + '"><span class="tile sm">' + tripEm(t) + '</span><span class="t">' + esc(t.name || '') + (t.dest ? '<small>' + esc(t.dest) + '</small>' : '') + '</span><span class="qwhen' + ((t.end || t.start || '') < now ? ' past' : '') + '">' + (t.start ? fmtK(t.start) : '') + '</span></button>').join('') + '</section>';
     if(todos.length) html += '<section class="card qgrp"><h2>할 일 ' + todos.length + '</h2>' + todos.map(t => '<button class="mrow" data-act="go" data-to="todo"><span class="tile sm">' + (t.done ? '☑️' : '⬜') + '</span><span class="t">' + esc(t.text) + (person(t.who) ? '<small>' + esc(whoName(t.who)) + '</small>' : '') + '</span><span class="qwhen past">' + (t.done ? '완료' : '') + '</span></button>').join('') + '</section>';
     box.innerHTML = html || '<p class="hint" style="padding:8px 2px">"' + esc($('#q').value.trim()) + '"(으)로 찾은 내용이 없어요.</p>';
   }
@@ -2773,12 +2778,19 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
     if(id && state.tripId) del('items/' + state.tripId + '/' + id);
   });
 
+  const TRIP_EMOJIS = ['🧳', '✈️', '🚗', '🚄', '🚌', '⛴️', '🏖️', '🏕️', '⛰️', '🌊', '♨️', '🎢', '🏨', '🌸', '⛄', '🗺️'];
+  function tripEm(t){ return (t && t.emoji) || (t && t.kind === 'abroad' ? '✈️' : '🧳'); }
+  function tripEmojiRow(cur){
+    $('#trEmojis').dataset.v = cur;
+    $('#trEmojis').innerHTML = TRIP_EMOJIS.map(e => '<button type="button" data-act="tr-emo" data-id="' + e + '" aria-pressed="' + (e === cur) + '" aria-label="' + e + '">' + e + '</button>').join('');
+  }
   function openTripDlg(t){
     editingTrip = t || null;
     $('#tripDlgTitle').textContent = t ? '여행 정보 수정' : '새 여행';
     $('#trName').value = t ? t.name || '' : '';
     $('#trDest').value = t ? t.dest || '' : '';
     $('#trKind').value = t && t.kind === 'abroad' ? 'abroad' : 'domestic';
+    tripEmojiRow(tripEm(t || { kind: $('#trKind').value })); $('#trEmojis').dataset.picked = t && t.emoji ? '1' : '';
     if(!$('#trCur').options.length){
       $('#trCur').innerHTML = Object.keys(CURS).map(k => '<option value="' + k + '">' + CURS[k][0] + ' (' + k + ')</option>').join('');
       let tz = '<option value="">고르지 않음</option>';
@@ -2798,7 +2810,7 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
     $('#trAbroad').hidden = $('#trKind').value !== 'abroad';
     const c = CURS[$('#trCur').value]; if(c) $('#trRateLb').textContent = '환율 (' + c[1] + c[2] + ' = ? 원)';
   }
-  $('#trKind').addEventListener('change', syncAbroad);
+  $('#trKind').addEventListener('change', () => { syncAbroad(); if(!$('#trEmojis').dataset.picked) tripEmojiRow(tripEm({ kind: $('#trKind').value })); });
   $('#trCur').addEventListener('change', () => { $('#trRate').value = ''; syncAbroad(); });
   $('#trStart').addEventListener('change', function(){ const e = $('#trEnd'); if(!e.value || e.value < this.value) e.value = this.value; });
   $('#tripForm').addEventListener('submit', e => {
@@ -2813,7 +2825,7 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
       const cur = $('#trCur').value, tzv = $('#trTz').value;
       Object.assign(base, { cur, rate: (Number($('#trRate').value) || 0) / CURS[cur][1], tz: tzv === '' ? '' : Number(tzv) });
     }
-    put('trips/' + id, Object.assign(base, { name, kind: $('#trKind').value, dest: $('#trDest').value.trim(), start, end, createdAt: old && old.createdAt ? old.createdAt : Date.now() }));
+    put('trips/' + id, Object.assign(base, { name, emoji: $('#trEmojis').dataset.v || tripEm({ kind: $('#trKind').value }), kind: $('#trKind').value, dest: $('#trDest').value.trim(), start, end, createdAt: old && old.createdAt ? old.createdAt : Date.now() }));
     if(!old) go(id);
   });
   $('#trDelete').addEventListener('click', function(){
@@ -3787,6 +3799,7 @@ dialog.viewer{width:min(720px,calc(100% - 16px))}
     }
     else if(act === 'ac-plan-month'){ upWeek = null; upPlan = { ac: el.dataset.ac, month: id }; hide($('#acPlanDlg')); $('#ntFile').click(); }
     else if(act === 'ac-del-session'){ const r = el.closest('.sr'); if(r) r.remove(); }
+    else if(act === 'tr-emo'){ $('#trEmojis').dataset.picked = '1'; tripEmojiRow(id); }
     else if(act === 'ac-emo'){ $('#acEmojis').dataset.v = id; $('#acEmojis').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === id))); }
     else if(act === 'nt-photo'){ upWeek = null; upPlan = null; $('#ntFile').click(); }
     else if(act === 'sch-photo'){ upWeek = kidWeek(); upPlan = null; $('#ntFile').click(); }
